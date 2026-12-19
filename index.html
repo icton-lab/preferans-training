@@ -90,6 +90,28 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px}
  #actions{max-height:145px;padding:7px;min-height:48px}
  .score-key{font-size:11px}
 }
+
+/* Compact playing area: the Prikup and contract sit beside the score sheet. */
+#tableArea{--pool-size:clamp(220px,calc(100dvh - 334px),360px);display:grid;grid-template-columns:minmax(0,1fr) var(--pool-size) minmax(0,1fr);grid-template-rows:auto;margin-top:5px;align-items:start}
+#trick{grid-area:1/1/2/4;width:100%;max-width:none;grid-template-columns:minmax(0,1fr) var(--pool-size) minmax(0,1fr);margin:0 0 3px}
+#talon{grid-area:1/1/2/2;align-self:start;z-index:1;height:auto;min-height:50px;padding:3px 4px;align-content:center}
+#roundStatus{grid-area:1/3/2/4;align-self:start;padding:4px 5px;z-index:1;min-width:0}
+#info{white-space:normal;height:auto;min-height:23px;line-height:1.3;overflow-wrap:anywhere}
+#firstMove{line-height:1.35;min-height:24px}
+@media(min-width:901px){#game{min-height:0}}
+@media(max-width:900px){
+ #tableArea{--pool-size:min(68%,360px);grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+ #talon{grid-area:1/1/2/2}
+ #roundStatus{grid-area:1/2/2/3}
+ #trick{grid-area:2/1/3/3;grid-template-columns:minmax(36px,1fr) minmax(0,68%) minmax(36px,1fr)}
+}
+@media(max-width:650px){
+ #trick{grid-template-columns:38px minmax(0,1fr) 38px;grid-template-rows:auto 45px;max-width:430px;justify-self:center}
+ #talon{font-size:14px;min-height:42px}
+ #roundStatus{padding:2px}
+ #info{font-size:16px;line-height:1.25}
+ #firstMove{font-size:13px;line-height:1.3}
+}
 </style></head><body><main><section id="settings">
 <label>Pool limit:
 <select id="poolLimit">
@@ -103,7 +125,7 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px}
 Two passes - Raspas
 </label>
 </section>
-<aside id="controls"><button id="start">Start game</button><button id="pause" disabled>Pause bots</button><button id="sound" type="button" aria-pressed="true" aria-label="Sound on">🔊 Sound</button><span id="status" role="status">Ready</span></aside><div id="game" hidden><div class="opponents"><section id="p1" class="player"></section><section id="p2" class="player"></section></div><section><div id="talon" class="cards"></div><div id="info"></div><div id="firstMove" aria-live="polite"></div><div id="trick"></div></section><section id="p0" class="player"></section><section id="poolSheet" aria-label="Score sheet">
+<aside id="controls"><button id="start">Start game</button><button id="pause" disabled>Pause bots</button><button id="sound" type="button" aria-pressed="true" aria-label="Sound on">🔊 Sound</button><span id="status" role="status">Ready</span></aside><div id="game" hidden><div class="opponents"><section id="p1" class="player"></section><section id="p2" class="player"></section></div><section id="tableArea"><div id="talon" class="cards"></div><div id="roundStatus"><div id="info"></div><div id="firstMove" aria-live="polite"></div></div><div id="trick"></div></section><section id="p0" class="player"></section><section id="poolSheet" aria-label="Score sheet">
 <svg viewBox="0 0 370 370" role="img" aria-label="Pool, Gora and Whists">
 <rect x="5" y="5" width="360" height="360" rx="6" fill="#20343b" stroke="#a8bac4"/>
 <path d="M77 5 V293 H293 V5
@@ -175,11 +197,11 @@ pile.append(back);
 }
 pile.append(String(count));
 h.append(pile);
-el.append(h);const row=document.createElement('div');row.className='cards';el.append(row);const hand=s.Hands[p];if(hand.cards?.length){for(const c of hand.cards){let fn=null;if(own&&s.Phase==='discard'&&p===0)fn=()=>{const k=key(c);if(selected.includes(k))selected=selected.filter(x=>x!==k);else if(selected.length<2)selected.push(k);render()};else if(own&&s.Phase==='playing'&&s.CurrentPlayer===p&&legal.has(key(c)))fn=()=>command({type:'play',player:p,card:c});card(row,c,fn,selected.includes(key(c)))}}else for(let i=0;i<(hand.count||0);i++){const b=document.createElement('span');b.className='card back';b.textContent='▧';row.append(b)}}$('talon').replaceChildren();if(s.Talon?.count){const t=document.createElement('span');t.textContent='Prikup: ';$('talon').append(t);for(const c of s.Talon.cards||[])card($('talon'),c);if(!s.Talon.cards?.length)for(let i=0;i<s.Talon.count;i++){const b=document.createElement('span');b.className='card back';b.setAttribute('aria-label','Hidden card');$('talon').append(b)}}const savedPool=$('poolSheet');
+el.append(h);const row=document.createElement('div');row.className='cards';el.append(row);const hand=s.Hands[p];if(hand.cards?.length){for(const c of hand.cards){let fn=null;if(own&&s.Phase==='discard'&&p===0)fn=()=>{const k=key(c);if(selected.includes(k))selected=selected.filter(x=>x!==k);else if(selected.length<2)selected.push(k);render()};else if(own&&s.Phase==='playing'&&s.CurrentPlayer===p&&legal.has(key(c)))fn=()=>command({type:'play',player:p,card:c});card(row,c,fn,selected.includes(key(c)))}}else for(let i=0;i<(hand.count||0);i++){const b=document.createElement('span');b.className='card back';b.textContent='▧';row.append(b)}}renderPrikup(s);const savedPool=$('poolSheet');
 $('trick').replaceChildren();
 if(savedPool)$('trick').prepend(savedPool);const trick=s.Trick?.length?s.Trick:s.TrickHistory?.at(-1)?.Cards||[];for(const t of trick){const d=document.createElement('div');d.className='played-card played-'+t.Player;card(d,t.Card);$('trick').append(d)}$('firstMove').textContent=turnLabel(s);
 
-const a=$('actions');a.replaceChildren();const add=(label,c)=>button(a,label,()=>command(c));if(s.Finished){a.textContent='Final balance: '+(s.finalBalance||[]).join(' / ')}else if(own&&s.AwaitingCompensation){for(let p=1;p<3;p++)add('Compensate '+name(p),{type:'compensation',choice:p})}else if(own){switch(s.Phase){case 'bidding':for(const b of s.LegalBids||[])add(bid(b),{type:'bid',bid:b});if(s.CanHold)add('Hold',{type:'hold'});break;case 'talon':add('Take Prikup',{type:'take_talon'});break;case 'discard':button(a,'Discard ('+selected.length+'/2)',()=>command({type:'discard',cards:s.Hands[0].cards.filter(c=>selected.includes(key(c)))})).disabled=selected.length!==2;break;case 'contract':for(const b of s.LegalContracts||[])add(bid(b),{type:'contract',bid:b});break;case 'whist':if(s.CanReturnWhist){add('Return whist',{type:'whist_return',decision:'whist'});add('Pass',{type:'whist_return',decision:'pass'})}else if(s.CanChooseMode){add('Open',{type:'whist_mode',mode:'open'});add('Closed',{type:'whist_mode',mode:'closed'})}else{add('Whist',{type:'whist',decision:'whist'});add('Pass',{type:'whist',decision:'pass'});if(s.CanHalfWhist)add('Half whist',{type:'whist',decision:'half_whist'})}break;case 'playing':if(s.FinalBid?.Miser&&!s.MiserClosed&&!s.MiserControllerLocked&&!s.MiserVoted&&s.Declarer!==0){for(let p=0;p<3;p++)if(p!==s.Declarer)add('Controller: '+name(p),{type:'miser_vote',choice:p})}else a.append('Choose a legal card.');break;default:a.append('Phase: '+s.Phase)}}if(s.RoundScored&&!s.Finished&&!s.AwaitingCompensation)button(a,'Next round',()=>{try{decode(window.preferansNext(0));selected=[];refresh();schedule()}catch(e){error(e)}});$('poolTarget').textContent=$('poolLimit').value;
+const a=$('actions');a.replaceChildren();const add=(label,c)=>button(a,label,()=>command(c));if(s.Finished){a.textContent='Final balance: '+(s.finalBalance||[]).join(' / ')}else if(own&&s.AwaitingCompensation){for(let p=1;p<3;p++)add('Compensate '+name(p),{type:'compensation',choice:p})}else if(own){switch(s.Phase){case 'bidding':for(const b of s.LegalBids||[])add(bid(b),{type:'bid',bid:b});if(s.CanHold)add('Hold',{type:'hold'});break;case 'talon':add('Take Prikup',{type:'take_talon'});break;case 'discard':button(a,'Discard ('+selected.length+'/2)',()=>command({type:'discard',cards:s.Hands[0].cards.filter(c=>selected.includes(key(c)))})).disabled=selected.length!==2;break;case 'contract':for(const b of s.LegalContracts||[])add(bid(b),{type:'contract',bid:b});break;case 'whist':if(s.CanReturnWhist){add('Return whist',{type:'whist_return',decision:'whist'});add('Pass',{type:'whist_return',decision:'pass'})}else if(s.CanChooseMode){add('Open',{type:'whist_mode',mode:'open'});add('Closed',{type:'whist_mode',mode:'closed'})}else{add('Whist',{type:'whist',decision:'whist'});add('Pass',{type:'whist',decision:'pass'});if(s.CanHalfWhist)add('Half whist',{type:'whist',decision:'half_whist'})}break;case 'playing':if(s.FinalBid?.Miser&&!s.MiserClosed&&!s.MiserControllerLocked&&!s.MiserVoted&&s.Declarer!==0){for(let p=0;p<3;p++)if(p!==s.Declarer)add('Controller: '+name(p),{type:'miser_vote',choice:p})}else a.append('Choose a legal card.');break;default:a.append('Phase: '+s.Phase)}}if(own&&s.CanWithoutThree){button(a,'Bez 3 bez whists',()=>{const penalty=3*(s.HighestBid.Level-5)*2;if(confirm('Bez 3 bez whists? Gora +'+penalty))command({type:'without_three'})})}if(s.RoundScored&&!s.Finished&&!s.AwaitingCompensation)button(a,'Next round',()=>{try{decode(window.preferansNext(0));selected=[];refresh();schedule()}catch(e){error(e)}});$('poolTarget').textContent=$('poolLimit').value;
 s.Scores.forEach((v,p)=>{
 scoreValue('m'+p,v.Mountain,65);
 scoreValue('pool'+p,v.Pool,p===0?65:25);
@@ -187,7 +209,31 @@ for(let q=0;q<3;q++){
 if(p!==q)scoreValue('w'+p+q,v.Whists?.[q]??0,65);
 }
 });$('scores').replaceChildren();s.Scores.forEach((v,p)=>{const tr=document.createElement('tr');for(const x of [name(p),v.Pool,v.Mountain,(v.Whists||[]).map((w,i)=>i===p?'—':w).join(' / '),s.Tricks[p]]){const td=document.createElement('td');td.textContent=x;tr.append(td)}$('scores').append(tr)})}
+function prikupCards(v){
+ const cards=v.Talon?.cards||[], count=v.Talon?.count||0;
+ const slots=Array.from({length:count},(_,i)=>cards[i]||null);
+ if(v.Finished||v.RoundScored)return slots.map(()=>null);
+ if(v.Raspas){
+  if(v.Phase!=='playing')return slots.map(()=>null);
+  const completed=v.TrickHistory?.length||0;
+  if(completed>=2)return slots.map(()=>null);
+  return slots.map((c,i)=>i===completed?(cards.length===1?cards[0]:c):null);
+ }
+ if(v.Phase==='playing')return slots.map(()=>null);
+ return slots;
+}
+function renderPrikup(v){
+ const el=$('talon');el.replaceChildren();
+ const slots=prikupCards(v);
+ if(!slots.length)return;
+ const label=document.createElement('span');label.textContent='Prikup:';el.append(label);
+ for(const c of slots){
+  if(c)card(el,c);
+  else{const b=document.createElement('span');b.className='card back';b.setAttribute('aria-label','Hidden card');el.append(b)}
+ }
+}
 function gameLabel(v){
+ if(v.WithoutThree)return 'Game: '+bid(v.FinalBid)+' · Bez 3';
  if(v.Raspas)return 'Game: Raspas';
  if(v.FinalBid?.Miser||v.FinalBid?.Level)return 'Game: '+bid(v.FinalBid);
  const phase={bidding:'Bidding',talon:'Prikup',discard:'Discard',contract:'Contract',whist:'Whist',playing:'Playing'}[v.Phase]||v.Phase||'Ready';
@@ -195,7 +241,7 @@ function gameLabel(v){
 }
 function turnLabel(v){
  if(v.Finished)return 'Session finished';
- if(v.RoundScored&&!v.AwaitingCompensation)return 'Round complete';
+ if(v.RoundScored&&!v.AwaitingCompensation)return v.WithoutThree?'Bez 3 bez whists · Round complete':'Round complete';
  const player=v.actionPlayer;
  const turn=Number.isInteger(player)&&player>=0?'Turn: '+name(player):'Waiting…';
  if(v.Phase==='playing'&&!v.Trick?.length&&!v.TrickHistory?.length&&v.CurrentPlayer>=0&&player===v.CurrentPlayer)return 'First move: '+name(player);
