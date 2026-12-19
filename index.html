@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ICTON Preferans Training</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ICTON Preferans Training</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png"><meta name="theme-color" content="#174d3b"><style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{color-scheme:dark;--felt:#174d3b;--panel:#19252d;--line:#40515d;--yellow:#ffeb00;--ink:#f8fafc;--blue:#38bdf8;--red:#ff6470}
@@ -112,6 +112,9 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px}
  #info{font-size:16px;line-height:1.25}
  #firstMove{font-size:13px;line-height:1.3}
 }
+#pwaStatus{width:100%;font-size:13px;color:#7dd3fc;font-weight:600;line-height:1.35}
+#pwaStatus:empty{display:none}
+#installApp{background:#f8fafc;color:#16242e}
 </style></head><body><main><section id="settings">
 <label>Pool limit:
 <select id="poolLimit">
@@ -125,7 +128,7 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px}
 Two passes - Raspas
 </label>
 </section>
-<aside id="controls"><button id="start">Start game</button><button id="pause" disabled>Pause bots</button><button id="sound" type="button" aria-pressed="true" aria-label="Sound on">🔊 Sound</button><span id="status" role="status">Ready</span></aside><div id="game" hidden><div class="opponents"><section id="p1" class="player"></section><section id="p2" class="player"></section></div><section id="tableArea"><div id="talon" class="cards"></div><div id="roundStatus"><div id="info"></div><div id="firstMove" aria-live="polite"></div></div><div id="trick"></div></section><section id="p0" class="player"></section><section id="poolSheet" aria-label="Score sheet">
+<aside id="controls"><button id="start">Start game</button><button id="pause" disabled>Pause bots</button><button id="sound" type="button" aria-pressed="true" aria-label="Sound on">🔊 Sound</button><button id="installApp" type="button" hidden>Install app</button><span id="status" role="status">Ready</span><span id="pwaStatus" role="status"></span></aside><div id="game" hidden><div class="opponents"><section id="p1" class="player"></section><section id="p2" class="player"></section></div><section id="tableArea"><div id="talon" class="cards"></div><div id="roundStatus"><div id="info"></div><div id="firstMove" aria-live="polite"></div></div><div id="trick"></div></section><section id="p0" class="player"></section><section id="poolSheet" aria-label="Score sheet">
 <svg viewBox="0 0 370 370" role="img" aria-label="Pool, Gora and Whists">
 <rect x="5" y="5" width="360" height="360" rx="6" fill="#20343b" stroke="#a8bac4"/>
 <path d="M77 5 V293 H293 V5
@@ -254,7 +257,52 @@ function unlockSound(){if(!soundEnabled)return;try{const Audio=window.AudioConte
 function cue(kind,delay=0){if(!soundEnabled||audioContext?.state!=='running')return;try{const notes={card:[[480,.045]],bid:[[520,.065],[660,.045]],turn:[[780,.075],[960,.065]],end:[[660,.09],[520,.09],[390,.12]]}[kind]||[];let t=audioContext.currentTime+delay;for(const [frequency,duration] of notes){const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.075,t+.006);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+duration+.005);osc.onended=()=>{osc.disconnect();gain.disconnect()};t+=duration+.025}}catch{}}
 function commandCue(c){if(c?.type==='play')cue('card');else if(['bid','contract','hold'].includes(c?.type))cue('bid')}
 $('sound').onclick=()=>{soundEnabled=!soundEnabled;$('sound').textContent=soundEnabled?'🔊 Sound':'🔇 Sound';$('sound').setAttribute('aria-pressed',String(soundEnabled));$('sound').setAttribute('aria-label',soundEnabled?'Sound on':'Sound off');if(soundEnabled){unlockSound();cue('turn')}else if(audioContext?.state==='running')audioContext.suspend().catch(()=>{})};
-$('start').onclick=async()=>{if(busy)return;unlockSound();busy=true;$('start').disabled=true;try{if(!loaded){$('status').textContent='Loading engine…';const go=new Go();const r=await fetch('./engine.wasm',{cache:'no-store'});if(!r.ok)throw Error('Cannot load engine.wasm');const wasm=await WebAssembly.instantiate(await r.arrayBuffer(),go.importObject);go.run(wasm.instance).catch(error);if(typeof window.preferansBotStep!=='function')throw Error('Bot API missing');loaded=true}decode(window.preferansNew($("twoPassRaspas").checked,Number($("poolLimit").value)));$("poolLimit").disabled=true;$("twoPassRaspas").disabled=true;refresh();$('pause').disabled=false;busy=false;schedule()}catch(e){busy=false;$('start').disabled=false;error(e)}};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume bots':'Pause bots';if(paused)clearTimeout(timer);else schedule()};</script></body></html>
+$('start').onclick=async()=>{if(busy)return;unlockSound();busy=true;$('start').disabled=true;try{if(!loaded){$('status').textContent='Loading engine…';const go=new Go();const r=await fetch('./engine.wasm',{cache:'no-store'});if(!r.ok)throw Error('Cannot load engine.wasm');const wasm=await WebAssembly.instantiate(await r.arrayBuffer(),go.importObject);go.run(wasm.instance).catch(error);if(typeof window.preferansBotStep!=='function')throw Error('Bot API missing');loaded=true}decode(window.preferansNew($("twoPassRaspas").checked,Number($("poolLimit").value)));$("poolLimit").disabled=true;$("twoPassRaspas").disabled=true;refresh();$('pause').disabled=false;busy=false;schedule()}catch(e){busy=false;$('start').disabled=false;error(e)}};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume bots':'Pause bots';if(paused)clearTimeout(timer);else schedule()};</script>
+<script>
+'use strict';
+(() => {
+ const installButton = document.getElementById('installApp');
+ const status = document.getElementById('pwaStatus');
+ let installPrompt = null;
+ window.addEventListener('beforeinstallprompt', event => {
+   event.preventDefault();
+   installPrompt = event;
+   installButton.hidden = false;
+ });
+ installButton.addEventListener('click', async () => {
+   if (!installPrompt) return;
+   const prompt = installPrompt;
+   installPrompt = null;
+   installButton.hidden = true;
+   try { await prompt.prompt(); await prompt.userChoice; } catch (_) {}
+ });
+ window.addEventListener('appinstalled', () => {
+   installPrompt = null;
+   installButton.hidden = true;
+ });
+ if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+ const sw = navigator.serviceWorker;
+ sw.register('./sw.js', {scope:'./', updateViaCache:'none'}).then(registration => {
+   const updateStatus = () => {
+     if (registration.waiting && sw.controller) {
+       status.textContent = 'Update ready. Close all game windows to update.';
+     } else if (sw.controller && registration.active) {
+       status.textContent = 'Offline ready';
+     }
+   };
+   updateStatus();
+   sw.addEventListener('controllerchange', updateStatus);
+   registration.addEventListener('updatefound', () => {
+     const worker = registration.installing;
+     if (worker) worker.addEventListener('statechange', updateStatus);
+   });
+   sw.ready.then(updateStatus);
+   window.addEventListener('online', () => registration.update().catch(() => {}));
+ }).catch(() => {
+   status.textContent = 'Offline download unavailable';
+ });
+})();
+</script></body></html>
 
 
 
