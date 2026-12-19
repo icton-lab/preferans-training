@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ICTON Preferans Training</title><style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--felt:#174d3b;--panel:#19252d;--line:#40515d;--yellow:#ffeb00;--ink:#f8fafc;--blue:#38bdf8;--red:#ff6470}
+html{overflow-anchor:none;scrollbar-gutter:stable}
+body{margin:0;background:#101c23;color:var(--ink);font:16px system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:12px;display:grid;grid-template-columns:172px minmax(0,1fr) 220px;grid-template-rows:auto 1fr;grid-template-areas:"settings game controls" ". game actions";gap:10px;align-items:start}
+section,aside{margin:0;min-width:0}
+#settings,#controls,#actions{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+#settings{grid-area:settings;display:flex;flex-direction:column;gap:14px}
+#settings label{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:600}
+#settings input{width:18px;height:18px;accent-color:var(--yellow);margin:0}
+#controls{grid-area:controls;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#controls button{flex:1 1 auto}
+#start{background:var(--yellow);color:#172026;border-color:var(--yellow)}
+#status{width:100%;font-size:17px;font-weight:750;color:var(--yellow);padding-top:6px;min-height:30px;overflow-wrap:anywhere}
+#error{grid-column:1/-1;color:#ffc8bd;white-space:pre-wrap;margin:0}
+#error:empty{display:none}
+button,select{font:inherit;padding:8px 10px;border:1px solid #83939e;border-radius:7px;background:#f8fafc;color:#16242e;font-weight:600;min-height:36px}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#actions{grid-area:actions;min-height:80px;max-height:420px;overflow:auto;align-content:start;display:flex;flex-wrap:wrap;gap:5px}
+#actions button{padding:6px 9px;min-height:36px;font-size:15px}
+#game{grid-area:game;background:var(--felt);border:1px solid #386b58;border-radius:14px;padding:10px;min-width:0;min-height:560px}
+.opponents{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.player{background:#20343b;border:2px solid transparent;border-radius:8px;padding:8px;min-width:0}
+.player.active{border-color:var(--yellow)}
+.player h2{display:flex;align-items:center;gap:7px;font-size:16px;line-height:1.3;margin:0 0 7px;min-height:24px}
+.player-decision{color:var(--yellow);font-size:15px;font-weight:750}
+.trick-pile{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:19px;font-weight:750;white-space:nowrap}
+.pile-card{display:inline-block;width:23px;height:15px;border:1px solid #e6eff8;border-radius:3px;background:repeating-linear-gradient(45deg,#2458a6,#2458a6 3px,#3877c4 3px,#3877c4 6px);box-shadow:2px 2px 0 #143f79}
+.cards{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:36px}
+.card{background:#fff;color:#171c22;border:2px solid transparent;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;min-width:0;width:44px;height:62px;flex:0 0 auto;padding:0;text-align:center;font-weight:800;font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0;box-shadow:0 2px 3px #0003}
+.card.heart{color:#d51d32}.card.diamond{color:#175bc4}.card.club,.card.spade{color:#161616}
+.card.selected{border-color:var(--yellow);background:#fff8a6;box-shadow:0 0 0 2px #202b34}
+button.card:hover:not(:disabled){border-color:var(--yellow);transform:translateY(-2px)}
+.card.back{background:repeating-linear-gradient(45deg,#2255a2,#2255a2 3px,#3678c7 3px,#3678c7 6px);border:2px solid #d9e8ff;color:transparent}
+.opponents .player{min-height:90px}
+.opponents .cards{gap:2px;min-height:44px}
+.opponents .card{width:calc((100% - 18px)/10);max-width:31px;height:44px;font-size:14px}
+#p0{min-height:108px}
+#p0 .cards{min-height:62px}
+#info{height:23px;line-height:23px;text-align:center;color:var(--ink);font-weight:800;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#talon{height:55px;min-height:55px;gap:5px;font-size:16px;font-weight:700}
+#talon .card{width:30px;height:43px;font-size:15px}
+#firstMove{min-height:25px;line-height:25px;text-align:center;color:var(--yellow);font-weight:750;font-size:16px;overflow-wrap:anywhere}
+#trick{position:relative;display:grid;grid-template-columns:minmax(36px,1fr) minmax(0,360px) minmax(36px,1fr);grid-template-rows:auto 65px;align-items:center;justify-items:center;min-height:0;margin:0 auto 5px;max-width:620px}
+#poolSheet{grid-column:2;grid-row:1;width:100%;padding:0;position:relative;align-self:center}
+#poolSheet svg{display:block;width:100%;height:auto;max-width:360px;margin:auto;overflow:visible}
+#poolSheet text{font-variant-numeric:tabular-nums}
+.played-card{display:flex;justify-content:center;align-items:center}
+.played-1{grid-column:1;grid-row:1}
+.played-2{grid-column:3;grid-row:1}
+.played-0{grid-column:2;grid-row:2}
+.score-key{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 12px;font-size:12px;font-weight:750;line-height:1.3;margin-top:3px}
+.score-key .pool{color:#7dd3fc}.score-key .gora{color:#ffadb5}.score-key .whists{color:#f8fafc}
+table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px}
+@media(max-width:1050px){
+ main{grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto auto 1fr;grid-template-areas:"settings controls" "game actions" "game ."}
+ #settings{flex-direction:row;flex-wrap:wrap;align-items:center}
+}
+@media(min-width:1051px) and (max-height:760px){#trick{grid-template-columns:minmax(36px,1fr) minmax(0,320px) minmax(36px,1fr)}}
+@media(max-width:650px){
+ main{display:flex;flex-direction:column;gap:5px;padding:5px}
+ #settings,#controls,#game,#actions{width:100%}
+ #settings,#controls{padding:7px;gap:6px}
+ #settings label{font-size:14px}
+ #settings select,#controls button{min-height:32px;padding:5px 8px;font-size:14px}
+ #status{padding-top:0;min-height:22px;font-size:15px}
+ #game{padding:5px;border-radius:9px;min-height:0}
+ .opponents{gap:5px}
+ .opponents .player{min-height:70px;padding:4px}
+ .player h2{font-size:14px;gap:3px}
+ .player-decision{font-size:12px}
+ .trick-pile{font-size:15px;gap:4px}
+ .pile-card{width:16px;height:11px}
+ .opponents .cards{min-height:30px;gap:1px}
+ .opponents .card{width:calc((100% - 9px)/10);max-width:25px;height:29px;font-size:10px;border-width:1px;border-radius:3px}
+ #talon{height:42px;min-height:42px;font-size:14px}
+ #talon .card{width:25px;height:35px;font-size:13px}
+ #info{font-size:17px;height:22px;line-height:22px}
+ #firstMove{font-size:14px;min-height:23px;line-height:23px}
+ #trick{grid-template-columns:38px minmax(0,1fr) 38px;grid-template-rows:auto 45px;max-width:430px}
+ .played-card .card{width:35px;height:44px;font-size:17px}
+ #p0{min-height:82px;padding:5px}
+ #p0 .cards{gap:2px;min-height:47px}
+ #p0 .card{width:calc((100% - 18px)/10);max-width:45px;height:47px;font-size:clamp(12px,4.2vw,20px);border-radius:4px}
+ #p0 .cards:has(.card:nth-child(11)) .card{width:calc((100% - 22px)/12);font-size:clamp(11px,3.5vw,17px)}
+ #actions{max-height:145px;padding:7px;min-height:48px}
+ .score-key{font-size:11px}
+}
+</style></head><body><main><section id="settings">
+<label>Pool limit:
+<select id="poolLimit">
+<option value="10">10</option>
+<option value="15">15</option>
+<option value="20" selected>20</option>
+</select>
+</label>
+<label>
+<input type="checkbox" id="twoPassRaspas">
+Two passes - Raspas
+</label>
+</section>
+<aside id="controls"><button id="start">Start game</button><button id="pause" disabled>Pause bots</button><button id="sound" type="button" aria-pressed="true" aria-label="Sound on">🔊 Sound</button><span id="status" role="status">Ready</span></aside><div id="game" hidden><div class="opponents"><section id="p1" class="player"></section><section id="p2" class="player"></section></div><section><div id="talon" class="cards"></div><div id="info"></div><div id="firstMove" aria-live="polite"></div><div id="trick"></div></section><section id="p0" class="player"></section><section id="poolSheet" aria-label="Score sheet">
+<svg viewBox="0 0 370 370" role="img" aria-label="Pool, Gora and Whists">
+<rect x="5" y="5" width="360" height="360" rx="6" fill="#20343b" stroke="#a8bac4"/>
+<path d="M77 5 V293 H293 V5
+M106 5 V265 H264 V5
+M185 5 V158
+M166 204 L5 365
+M204 204 L365 365
+M5 185 H77
+M293 185 H365
+M185 293 V365"
+fill="none" stroke="#a8bac4" stroke-width="1.5"/>
+<g fill="#fffdf0" text-anchor="middle" font-size="22" font-weight="750">
+<text x="145" y="40" font-size="14">მახარა</text>
+<text x="225" y="40" font-size="14">ჭოტიკა</text>
+<text x="185" y="235" font-size="14">You</text>
+
+<text id="m1" fill="#ffadb5" x="145" y="140">0</text>
+<text id="m2" fill="#ffadb5" x="225" y="140">0</text>
+<text id="m0" fill="#ffadb5" x="185" y="257">0</text>
+
+<text id="pool1" fill="#7dd3fc" x="91" y="140">0</text>
+<text id="pool2" fill="#7dd3fc" x="279" y="140">0</text>
+<text id="pool0" fill="#7dd3fc" x="185" y="284">0</text>
+
+<text id="w12" x="40" y="95">0</text>
+<text id="w10" x="40" y="235">0</text>
+<text id="w21" x="330" y="95">0</text>
+<text id="w20" x="330" y="235">0</text>
+<text id="w01" x="110" y="335">0</text>
+<text id="w02" x="260" y="335">0</text>
+</g>
+<circle cx="185" cy="185" r="27"
+fill="#ffeb00" stroke="#ffeb00"/>
+<text id="poolTarget" x="185" y="192"
+fill="#172026" text-anchor="middle"
+font-size="24" font-weight="bold">20</text>
+</svg><div class="score-key"><span class="pool">Pool</span><span class="gora">Gora</span><span class="whists">Whists</span></div>
+</section><section hidden><h2>Score</h2><table><thead><tr><th>Player</th><th>Pool</th><th>Mountain</th><th>Whists</th><th>Tricks</th></tr></thead><tbody id="scores"></tbody></table></section><section hidden><h2>Actions</h2><div id="log"></div></section></div><section id="actions" hidden aria-label="Game actions"></section><p id="error" role="alert"></p></main><script src="./wasm_exec.js"></script><script>
+'use strict';const $=id=>document.getElementById(id),names=['You','მახარა','ჭოტიკა'];let s=null,timer=null,paused=false,busy=false,selected=[],loaded=false;const name=p=>names[p]??'—';const key=c=>c.suit+':'+c.rank;const bid=b=>!b?'—':b.Pass?'Pass':(b.Miser?'Miser':b.Level+b.Suit)+(b.NoTalon?'*':'');function decode(raw){const r=JSON.parse(raw);if(!r.ok)throw Error(r.error);return r}function error(e){$('error').textContent=e.message||String(e)}function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d);while($('log').children.length>40)$('log').lastChild.remove()}function button(parent,label,fn){const b=document.createElement('button');b.textContent=label;
+if(label.includes('♥'))b.style.color='#d51d32';
+else if(label.includes('♦'))b.style.color='#175bc4';
+else b.style.color='#161616';
+b.onclick=fn;parent.append(b);return b}function card(parent,c,fn,sel=false){const e=document.createElement(fn?'button':'span');e.className='card'+('♥♦'.includes(c.suit)?' red':'')+(sel?' selected':'');e.classList.add(({'♠':'spade','♣':'club','♦':'diamond','♥':'heart','S':'spade','C':'club','D':'diamond','H':'heart'})[c.suit]||'spade');e.textContent=c.rank+c.suit;if(fn)e.onclick=fn;parent.append(e)}function refresh(){const previous=s;s=decode(window.preferansState(0)).state;render();if(previous){if((s.RoundScored&&!previous.RoundScored)||s.Finished&&!previous.Finished)cue('end');else if(s.actionPlayer===0&&previous.actionPlayer!==0&&!s.Finished)cue('turn',.10)}else if(s.actionPlayer===0)cue('turn')}function command(c){if(busy)return;try{$('error').textContent='';decode(window.preferansCommand(0,JSON.stringify(c)));selected=[];log('You: '+describe(c));commandCue(c);refresh();schedule()}catch(e){error(e)}}function describe(c){if(!c)return '';return c.type+(c.type==='bid'||c.type==='contract'?' '+bid(c.bid):c.type==='play'?' '+c.card.rank+c.card.suit:c.decision?' '+c.decision:c.mode?' '+c.mode:'')}function schedule(){clearTimeout(timer);if(!s||paused||busy||s.Finished)return;if(s.actionPlayer===1||s.actionPlayer===2||s.claim?.Active)timer=setTimeout(botStep,450)}function botStep(){if(paused||busy)return;busy=true;$('status').textContent='Bot thinking…';try{const r=decode(window.preferansBotStep(true,true));if(r.executed){log(name(r.actor)+': '+describe(r.command));commandCue(r.command)}refresh();busy=false;if(r.executed)schedule()}catch(e){busy=false;paused=true;$('pause').textContent='Resume bots';error(e);$('status').textContent='Bot stopped'}}function render(){if(!s)return;$('game').hidden=false;$('actions').hidden=false;$('status').textContent=s.Finished?'Session finished':s.actionPlayer===0?'Your turn':s.actionPlayer>=0?name(s.actionPlayer)+' to act':'Round complete';$('info').textContent=gameLabel(s);const own=s.actionPlayer===0&&!s.Finished;const legal=new Set((s.LegalMoves||[]).map(key));for(let p=0;p<3;p++){const el=$('p'+p);el.replaceChildren();el.classList.toggle('active',s.actionPlayer===p);const h=document.createElement('h2');h.textContent=name(p);
+
+const decision=document.createElement('span');
+decision.className='player-decision';
+
+const wd=s.WhistDecisions?.[p];
+
+if(p===s.Declarer&&(s.FinalBid?.Level||s.FinalBid?.Miser)){
+    decision.textContent=bid(s.FinalBid);
+}else if(wd){
+    decision.textContent=({
+        whist:'Whist',
+        pass:'Pass',
+        half_whist:'Half whist'
+    })[wd]||wd;
+}else if(s.Phase==='bidding'&&s.HighestBidder===p){
+    decision.textContent=bid(s.HighestBid);
+}
+
+h.append(decision);const pile=document.createElement('span');
+pile.className='trick-pile';
+const count=s.Tricks?.[p]??0;
+if(count>0){
+const back=document.createElement('span');
+back.className='pile-card';
+pile.append(back);
+}
+pile.append(String(count));
+h.append(pile);
+el.append(h);const row=document.createElement('div');row.className='cards';el.append(row);const hand=s.Hands[p];if(hand.cards?.length){for(const c of hand.cards){let fn=null;if(own&&s.Phase==='discard'&&p===0)fn=()=>{const k=key(c);if(selected.includes(k))selected=selected.filter(x=>x!==k);else if(selected.length<2)selected.push(k);render()};else if(own&&s.Phase==='playing'&&s.CurrentPlayer===p&&legal.has(key(c)))fn=()=>command({type:'play',player:p,card:c});card(row,c,fn,selected.includes(key(c)))}}else for(let i=0;i<(hand.count||0);i++){const b=document.createElement('span');b.className='card back';b.textContent='▧';row.append(b)}}$('talon').replaceChildren();if(s.Talon?.count){const t=document.createElement('span');t.textContent='Prikup: ';$('talon').append(t);for(const c of s.Talon.cards||[])card($('talon'),c);if(!s.Talon.cards?.length)for(let i=0;i<s.Talon.count;i++){const b=document.createElement('span');b.className='card back';b.setAttribute('aria-label','Hidden card');$('talon').append(b)}}const savedPool=$('poolSheet');
+$('trick').replaceChildren();
+if(savedPool)$('trick').prepend(savedPool);const trick=s.Trick?.length?s.Trick:s.TrickHistory?.at(-1)?.Cards||[];for(const t of trick){const d=document.createElement('div');d.className='played-card played-'+t.Player;card(d,t.Card);$('trick').append(d)}$('firstMove').textContent=turnLabel(s);
+
+const a=$('actions');a.replaceChildren();const add=(label,c)=>button(a,label,()=>command(c));if(s.Finished){a.textContent='Final balance: '+(s.finalBalance||[]).join(' / ')}else if(own&&s.AwaitingCompensation){for(let p=1;p<3;p++)add('Compensate '+name(p),{type:'compensation',choice:p})}else if(own){switch(s.Phase){case 'bidding':for(const b of s.LegalBids||[])add(bid(b),{type:'bid',bid:b});if(s.CanHold)add('Hold',{type:'hold'});break;case 'talon':add('Take Prikup',{type:'take_talon'});break;case 'discard':button(a,'Discard ('+selected.length+'/2)',()=>command({type:'discard',cards:s.Hands[0].cards.filter(c=>selected.includes(key(c)))})).disabled=selected.length!==2;break;case 'contract':for(const b of s.LegalContracts||[])add(bid(b),{type:'contract',bid:b});break;case 'whist':if(s.CanReturnWhist){add('Return whist',{type:'whist_return',decision:'whist'});add('Pass',{type:'whist_return',decision:'pass'})}else if(s.CanChooseMode){add('Open',{type:'whist_mode',mode:'open'});add('Closed',{type:'whist_mode',mode:'closed'})}else{add('Whist',{type:'whist',decision:'whist'});add('Pass',{type:'whist',decision:'pass'});if(s.CanHalfWhist)add('Half whist',{type:'whist',decision:'half_whist'})}break;case 'playing':if(s.FinalBid?.Miser&&!s.MiserClosed&&!s.MiserControllerLocked&&!s.MiserVoted&&s.Declarer!==0){for(let p=0;p<3;p++)if(p!==s.Declarer)add('Controller: '+name(p),{type:'miser_vote',choice:p})}else a.append('Choose a legal card.');break;default:a.append('Phase: '+s.Phase)}}if(s.RoundScored&&!s.Finished&&!s.AwaitingCompensation)button(a,'Next round',()=>{try{decode(window.preferansNext(0));selected=[];refresh();schedule()}catch(e){error(e)}});$('poolTarget').textContent=$('poolLimit').value;
+s.Scores.forEach((v,p)=>{
+scoreValue('m'+p,v.Mountain,65);
+scoreValue('pool'+p,v.Pool,p===0?65:25);
+for(let q=0;q<3;q++){
+if(p!==q)scoreValue('w'+p+q,v.Whists?.[q]??0,65);
+}
+});$('scores').replaceChildren();s.Scores.forEach((v,p)=>{const tr=document.createElement('tr');for(const x of [name(p),v.Pool,v.Mountain,(v.Whists||[]).map((w,i)=>i===p?'—':w).join(' / '),s.Tricks[p]]){const td=document.createElement('td');td.textContent=x;tr.append(td)}$('scores').append(tr)})}
+function gameLabel(v){
+ if(v.Raspas)return 'Game: Raspas';
+ if(v.FinalBid?.Miser||v.FinalBid?.Level)return 'Game: '+bid(v.FinalBid);
+ const phase={bidding:'Bidding',talon:'Prikup',discard:'Discard',contract:'Contract',whist:'Whist',playing:'Playing'}[v.Phase]||v.Phase||'Ready';
+ return phase+(v.HighestBidder>=0&&v.HighestBid&&!v.HighestBid.Pass?' · '+bid(v.HighestBid):'');
+}
+function turnLabel(v){
+ if(v.Finished)return 'Session finished';
+ if(v.RoundScored&&!v.AwaitingCompensation)return 'Round complete';
+ const player=v.actionPlayer;
+ const turn=Number.isInteger(player)&&player>=0?'Turn: '+name(player):'Waiting…';
+ if(v.Phase==='playing'&&!v.Trick?.length&&!v.TrickHistory?.length&&v.CurrentPlayer>=0&&player===v.CurrentPlayer)return 'First move: '+name(player);
+ if(['bidding','talon','discard','contract','whist'].includes(v.Phase)&&!v.Raspas&&Number.isInteger(v.Dealer)&&v.Dealer>=0)return turn+' · First move: '+name((v.Dealer+1)%3);
+ return turn;
+}
+function scoreValue(id,value,width){const el=$(id);el.textContent=value;el.removeAttribute('textLength');el.removeAttribute('lengthAdjust');if(el.getComputedTextLength()>width){el.setAttribute('textLength',width);el.setAttribute('lengthAdjust','spacingAndGlyphs')}}
+let soundEnabled=true,audioContext=null;
+function unlockSound(){if(!soundEnabled)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!audioContext)audioContext=new Audio();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{})}catch{}}
+function cue(kind,delay=0){if(!soundEnabled||audioContext?.state!=='running')return;try{const notes={card:[[480,.045]],bid:[[520,.065],[660,.045]],turn:[[780,.075],[960,.065]],end:[[660,.09],[520,.09],[390,.12]]}[kind]||[];let t=audioContext.currentTime+delay;for(const [frequency,duration] of notes){const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.075,t+.006);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+duration+.005);osc.onended=()=>{osc.disconnect();gain.disconnect()};t+=duration+.025}}catch{}}
+function commandCue(c){if(c?.type==='play')cue('card');else if(['bid','contract','hold'].includes(c?.type))cue('bid')}
+$('sound').onclick=()=>{soundEnabled=!soundEnabled;$('sound').textContent=soundEnabled?'🔊 Sound':'🔇 Sound';$('sound').setAttribute('aria-pressed',String(soundEnabled));$('sound').setAttribute('aria-label',soundEnabled?'Sound on':'Sound off');if(soundEnabled){unlockSound();cue('turn')}else if(audioContext?.state==='running')audioContext.suspend().catch(()=>{})};
+$('start').onclick=async()=>{if(busy)return;unlockSound();busy=true;$('start').disabled=true;try{if(!loaded){$('status').textContent='Loading engine…';const go=new Go();const r=await fetch('./engine.wasm',{cache:'no-store'});if(!r.ok)throw Error('Cannot load engine.wasm');const wasm=await WebAssembly.instantiate(await r.arrayBuffer(),go.importObject);go.run(wasm.instance).catch(error);if(typeof window.preferansBotStep!=='function')throw Error('Bot API missing');loaded=true}decode(window.preferansNew($("twoPassRaspas").checked,Number($("poolLimit").value)));$("poolLimit").disabled=true;$("twoPassRaspas").disabled=true;refresh();$('pause').disabled=false;busy=false;schedule()}catch(e){busy=false;$('start').disabled=false;error(e)}};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume bots':'Pause bots';if(paused)clearTimeout(timer);else schedule()};</script></body></html>
+
+
+
+
+
+
+
+
+
+
+
+
