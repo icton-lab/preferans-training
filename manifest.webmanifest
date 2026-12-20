@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "ICTON Preferans Training",
-  "short_name": "Preferans",
-  "description": "Three-player Preferans training with two offline opponents.",
+  "name": "Preferansi",
+  "short_name": "Preferansi",
+  "description": "Exclusively for My Friends - by Shalx",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

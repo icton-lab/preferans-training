@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ICTON Preferans Training</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png"><meta name="theme-color" content="#174d3b"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preferansi</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png"><meta name="theme-color" content="#174d3b"><style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{color-scheme:dark;--felt:#174d3b;--panel:#19252d;--line:#40515d;--yellow:#ffeb00;--ink:#f8fafc;--blue:#38bdf8;--red:#ff6470}
@@ -25,7 +25,27 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #game{grid-area:game;background:var(--felt);border:1px solid #386b58;border-radius:14px;padding:10px;min-width:0;min-height:560px}
 .opponents{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .player{background:#20343b;border:2px solid transparent;border-radius:8px;padding:8px;min-width:0}
-.player.active{border-color:var(--yellow)}
+.player.active{
+    border-color:var(--yellow);
+    box-shadow:inset 0 0 12px #ffeb0044;
+}
+.player h2::before{
+    content:"\25B6";
+    display:inline-block;
+    flex:0 0 20px;
+    color:var(--yellow);
+    font-size:20px;
+    visibility:hidden;
+}
+.player.active h2::before{
+    visibility:visible;
+}
+.player.active h2{
+    color:var(--yellow);
+}
+#p0.active h2::before{
+    content:"\25B2";
+}
 .player h2{display:flex;align-items:center;gap:7px;font-size:16px;line-height:1.3;margin:0 0 7px;min-height:24px}
 .player-decision{color:var(--yellow);font-size:15px;font-weight:750}
 .trick-pile{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:19px;font-weight:750;white-space:nowrap}
@@ -115,6 +135,106 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px}
 #pwaStatus{width:100%;font-size:13px;color:#7dd3fc;font-weight:600;line-height:1.35}
 #pwaStatus:empty{display:none}
 #installApp{background:#f8fafc;color:#16242e}
+.played-card.fly-in{
+    animation:cardFly 200ms ease-out both;
+}
+.played-1{--fly-x:-90px;--fly-y:-100px}
+.played-2{--fly-x:90px;--fly-y:-100px}
+.played-0{--fly-x:0px;--fly-y:120px}
+
+@keyframes cardFly{
+    from{
+        transform:translate(var(--fly-x),var(--fly-y));
+        opacity:0.5;
+    }
+    to{
+        transform:translate(0,0);
+        opacity:1;
+    }
+}
+@media(prefers-reduced-motion:reduce){
+    .played-card.fly-in{animation:none}
+}
+/* Compact trick area */
+#trick{
+    grid-template-columns:repeat(3,64px);
+    grid-template-rows:72px 72px;
+    justify-content:center;
+    min-height:144px;
+}
+
+#poolDialog{
+    width:min(390px,95vw);
+    max-height:90dvh;
+    padding:12px;
+    background:#20343b;
+    color:#fff;
+    border:1px solid #83939e;
+    border-radius:12px;
+}
+
+#poolDialog::backdrop{
+    background:#0009;
+}
+
+#poolDialog #poolSheet{
+    width:100%;
+}
+
+#closeScore{
+    width:100%;
+    margin-top:10px;
+}
+
+@media(max-width:650px){
+    #trick{
+        grid-template-columns:repeat(3,48px);
+        grid-template-rows:52px 52px;
+        min-height:104px;
+    }
+}
+/* Four-color card design */
+.card.club{color:#269b45}
+.card.spade{color:#161616}
+
+.card:not(.back){
+    flex-direction:column;
+    gap:0;
+    line-height:1;
+}
+
+.card-rank{
+    font-size:1em;
+    font-weight:750;
+    line-height:1;
+}
+
+.card-suit{
+    font-family:Arial,"Segoe UI Symbol",sans-serif;
+    font-size:1.5em;
+    line-height:1;
+}
+
+.opponents .card-suit{
+    font-size:1.65em;
+}
+
+@media(max-width:650px){
+    .card-rank{font-size:.85em}
+    .card-suit{font-size:1.35em}
+    .opponents .card-suit{font-size:1.5em}
+}
+.contract-suit{
+    display:inline-block;
+    font-size:1.55em;
+    font-weight:900;
+    line-height:1;
+    vertical-align:-0.08em;
+}
+.contract-suit.spade{color:#ffffff}
+.contract-suit.club{color:#4ade80}
+.contract-suit.diamond{color:#60a5fa}
+.contract-suit.heart{color:#ff5252}
 </style></head><body><main><section id="settings">
 <label>Pool limit:
 <select id="poolLimit">
@@ -128,7 +248,7 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px}
 Two passes - Raspas
 </label>
 </section>
-<aside id="controls"><button id="start">Start game</button><button id="pause" disabled>Pause bots</button><button id="sound" type="button" aria-pressed="true" aria-label="Sound on">🔊 Sound</button><button id="installApp" type="button" hidden>Install app</button><span id="status" role="status">Ready</span><span id="pwaStatus" role="status"></span></aside><div id="game" hidden><div class="opponents"><section id="p1" class="player"></section><section id="p2" class="player"></section></div><section id="tableArea"><div id="talon" class="cards"></div><div id="roundStatus"><div id="info"></div><div id="firstMove" aria-live="polite"></div></div><div id="trick"></div></section><section id="p0" class="player"></section><section id="poolSheet" aria-label="Score sheet">
+<aside id="controls"><button id="start">Start game</button><button id="pause" disabled>Pause bots</button><button id="finishSession" disabled>Finish session</button><button id="sound" type="button" aria-pressed="true" aria-label="Sound on">🔊 Sound</button><button id="installApp" type="button" hidden>Install app</button><button id="showScore" type="button" onclick="document.getElementById('poolDialog').showModal()">Score</button><span id="status" role="status">Ready</span><span id="pwaStatus" role="status"></span></aside><div id="game" hidden><div class="opponents"><section id="p1" class="player"></section><section id="p2" class="player"></section></div><section id="tableArea"><div id="talon" class="cards"></div><div id="roundStatus"><div id="info"></div><div id="firstMove" aria-live="polite"></div></div><div id="trick"></div></section><section id="p0" class="player"></section><section id="poolSheet" aria-label="Score sheet">
 <svg viewBox="0 0 370 370" role="img" aria-label="Pool, Gora and Whists">
 <rect x="5" y="5" width="360" height="360" rx="6" fill="#20343b" stroke="#a8bac4"/>
 <path d="M77 5 V293 H293 V5
@@ -141,8 +261,8 @@ M293 185 H365
 M185 293 V365"
 fill="none" stroke="#a8bac4" stroke-width="1.5"/>
 <g fill="#fffdf0" text-anchor="middle" font-size="22" font-weight="750">
-<text x="145" y="40" font-size="14">მახარა</text>
-<text x="225" y="40" font-size="14">ჭოტიკა</text>
+<text x="145" y="40" font-size="14">Jora</text>
+<text x="225" y="40" font-size="14">Buba</text>
 <text x="185" y="235" font-size="14">You</text>
 
 <text id="m1" fill="#ffadb5" x="145" y="140">0</text>
@@ -166,12 +286,45 @@ fill="#ffeb00" stroke="#ffeb00"/>
 fill="#172026" text-anchor="middle"
 font-size="24" font-weight="bold">20</text>
 </svg><div class="score-key"><span class="pool">Pool</span><span class="gora">Gora</span><span class="whists">Whists</span></div>
-</section><section hidden><h2>Score</h2><table><thead><tr><th>Player</th><th>Pool</th><th>Mountain</th><th>Whists</th><th>Tricks</th></tr></thead><tbody id="scores"></tbody></table></section><section hidden><h2>Actions</h2><div id="log"></div></section></div><section id="actions" hidden aria-label="Game actions"></section><p id="error" role="alert"></p></main><script src="./wasm_exec.js"></script><script>
-'use strict';const $=id=>document.getElementById(id),names=['You','მახარა','ჭოტიკა'];let s=null,timer=null,paused=false,busy=false,selected=[],loaded=false;const name=p=>names[p]??'—';const key=c=>c.suit+':'+c.rank;const bid=b=>!b?'—':b.Pass?'Pass':(b.Miser?'Miser':b.Level+b.Suit)+(b.NoTalon?'*':'');function decode(raw){const r=JSON.parse(raw);if(!r.ok)throw Error(r.error);return r}function error(e){$('error').textContent=e.message||String(e)}function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d);while($('log').children.length>40)$('log').lastChild.remove()}function button(parent,label,fn){const b=document.createElement('button');b.textContent=label;
+</section><section hidden><h2>Score</h2><table><thead><tr><th>Player</th><th>Pool</th><th>Mountain</th><th>Whists</th><th>Tricks</th></tr></thead><tbody id="scores"></tbody></table></section><section hidden><h2>Actions</h2><div id="log"></div></section></div><section id="actions" hidden aria-label="Game actions"></section><p id="error" role="alert"></p></main><dialog id="poolDialog">
+<button id="closeScore" type="button"
+onclick="document.getElementById('poolDialog').close()">Close</button>
+</dialog><script src="./wasm_exec.js"></script><script>
+'use strict';const $=id=>document.getElementById(id),names=['You','Jora','Buba'];let s=null,timer=null,paused=false,busy=false,selected=[],loaded=false;const name=p=>names[p]??'—';const key=c=>c.suit+':'+c.rank;const bid=b=>!b?'—':b.Pass?'Pass':(b.Miser?'Miser':b.Level+b.Suit)+(b.NoTalon?'*':'');function decode(raw){const r=JSON.parse(raw);if(!r.ok)throw Error(r.error);return r}function error(e){$('error').textContent=e.message||String(e)}function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d);while($('log').children.length>40)$('log').lastChild.remove()}function button(parent,label,fn){const b=document.createElement('button');b.textContent=label;
 if(label.includes('♥'))b.style.color='#d51d32';
 else if(label.includes('♦'))b.style.color='#175bc4';
+else if(label.includes(String.fromCharCode(9827)))b.style.color='#269b45';
 else b.style.color='#161616';
-b.onclick=fn;parent.append(b);return b}function card(parent,c,fn,sel=false){const e=document.createElement(fn?'button':'span');e.className='card'+('♥♦'.includes(c.suit)?' red':'')+(sel?' selected':'');e.classList.add(({'♠':'spade','♣':'club','♦':'diamond','♥':'heart','S':'spade','C':'club','D':'diamond','H':'heart'})[c.suit]||'spade');e.textContent=c.rank+c.suit;if(fn)e.onclick=fn;parent.append(e)}function refresh(){const previous=s;s=decode(window.preferansState(0)).state;render();if(previous){if((s.RoundScored&&!previous.RoundScored)||s.Finished&&!previous.Finished)cue('end');else if(s.actionPlayer===0&&previous.actionPlayer!==0&&!s.Finished)cue('turn',.10)}else if(s.actionPlayer===0)cue('turn')}function command(c){if(busy)return;try{$('error').textContent='';decode(window.preferansCommand(0,JSON.stringify(c)));selected=[];log('You: '+describe(c));commandCue(c);refresh();schedule()}catch(e){error(e)}}function describe(c){if(!c)return '';return c.type+(c.type==='bid'||c.type==='contract'?' '+bid(c.bid):c.type==='play'?' '+c.card.rank+c.card.suit:c.decision?' '+c.decision:c.mode?' '+c.mode:'')}function schedule(){clearTimeout(timer);if(!s||paused||busy||s.Finished)return;if(s.actionPlayer===1||s.actionPlayer===2||s.claim?.Active)timer=setTimeout(botStep,450)}function botStep(){if(paused||busy)return;busy=true;$('status').textContent='Bot thinking…';try{const r=decode(window.preferansBotStep(true,true));if(r.executed){log(name(r.actor)+': '+describe(r.command));commandCue(r.command)}refresh();busy=false;if(r.executed)schedule()}catch(e){busy=false;paused=true;$('pause').textContent='Resume bots';error(e);$('status').textContent='Bot stopped'}}function render(){if(!s)return;$('game').hidden=false;$('actions').hidden=false;$('status').textContent=s.Finished?'Session finished':s.actionPlayer===0?'Your turn':s.actionPlayer>=0?name(s.actionPlayer)+' to act':'Round complete';$('info').textContent=gameLabel(s);const own=s.actionPlayer===0&&!s.Finished;const legal=new Set((s.LegalMoves||[]).map(key));for(let p=0;p<3;p++){const el=$('p'+p);el.replaceChildren();el.classList.toggle('active',s.actionPlayer===p);const h=document.createElement('h2');h.textContent=name(p);
+b.onclick=fn;parent.append(b);return b}function card(parent,c,fn,sel=false){const e=document.createElement(fn?'button':'span');e.className='card'+('♥♦'.includes(c.suit)?' red':'')+(sel?' selected':'');e.classList.add(({'♠':'spade','♣':'club','♦':'diamond','♥':'heart','S':'spade','C':'club','D':'diamond','H':'heart'})[c.suit]||'spade');const rank=document.createElement('span');
+rank.className='card-rank';
+rank.textContent=c.rank;
+const suit=document.createElement('span');
+suit.className='card-suit';
+suit.textContent=c.suit;
+e.append(rank,suit);if(fn)e.onclick=fn;parent.append(e)}function refresh(){const previous=s;s=decode(window.preferansState(0)).state;render();if(previous){if((s.RoundScored&&!previous.RoundScored)||s.Finished&&!previous.Finished)cue('end');else if(s.actionPlayer===0&&previous.actionPlayer!==0&&!s.Finished)cue('turn',.10)}else if(s.actionPlayer===0)cue('turn')}function command(c){if(busy)return;try{$('error').textContent='';decode(window.preferansCommand(0,JSON.stringify(c)));selected=[];log('You: '+describe(c));commandCue(c);refresh();schedule()}catch(e){error(e)}}function describe(c){if(!c)return '';return c.type+(c.type==='bid'||c.type==='contract'?' '+bid(c.bid):c.type==='play'?' '+c.card.rank+c.card.suit:c.decision?' '+c.decision:c.mode?' '+c.mode:'')}function schedule(){clearTimeout(timer);if(!s||paused||busy||s.Finished)return;if(s.actionPlayer===1||
+   s.actionPlayer===2||
+   s.claim?.Active||
+   (s.FinishVotes?.[0]&&
+    s.RoundScored&&
+    !s.AwaitingCompensation&&
+    (!s.FinishVotes[1]||!s.FinishVotes[2])))
+    timer=setTimeout(botStep,450)}function botStep(){if(paused||busy)return;busy=true;$('status').textContent='Bot thinking…';try{const r=decode(window.preferansBotStep(true,true));if(r.executed){log(name(r.actor)+': '+describe(r.command));commandCue(r.command)}refresh();busy=false;if(r.executed)schedule()}catch(e){busy=false;paused=true;$('pause').textContent='Resume bots';error(e);$('status').textContent='Bot stopped'}}let lastTrickKeys=new Set();function render(){if(!s)return;
+$('finishSession').disabled=s.Finished;
+$('finishSession').textContent=s.FinishVotes?.[0]
+    ? 'Cancel finish request'
+    : 'Finish session';
+$('finishSession').onclick=()=>{
+    if(!s||s.Finished||busy)return;
+    command({
+        type:'finish_vote',
+        agree:!s.FinishVotes?.[0]
+    });
+};
+$('start').disabled=!s.Finished;
+$('start').textContent=s.Finished?'New game':'Start game';
+$('poolLimit').disabled=!s.Finished;
+$('twoPassRaspas').disabled=!s.Finished;
+$('pause').disabled=s.Finished;$('game').hidden=false;$('actions').hidden=false;$('status').textContent=s.Finished?'Session finished':s.actionPlayer===0?'Your turn':s.actionPlayer>=0?name(s.actionPlayer)+' to act':'Round complete';renderSuitText($('info'),gameLabel(s));const own=s.actionPlayer===0&&!s.Finished;const legal=new Set((s.LegalMoves||[]).map(key));for(let p=0;p<3;p++){const el=$('p'+p);el.replaceChildren();el.classList.toggle('active',s.actionPlayer===p);const h=document.createElement('h2');h.textContent=name(p);
 
 const decision=document.createElement('span');
 decision.className='player-decision';
@@ -179,7 +332,7 @@ decision.className='player-decision';
 const wd=s.WhistDecisions?.[p];
 
 if(p===s.Declarer&&(s.FinalBid?.Level||s.FinalBid?.Miser)){
-    decision.textContent=bid(s.FinalBid);
+    renderSuitText(decision,bid(s.FinalBid));
 }else if(wd){
     decision.textContent=({
         whist:'Whist',
@@ -187,7 +340,7 @@ if(p===s.Declarer&&(s.FinalBid?.Level||s.FinalBid?.Miser)){
         half_whist:'Half whist'
     })[wd]||wd;
 }else if(s.Phase==='bidding'&&s.HighestBidder===p){
-    decision.textContent=bid(s.HighestBid);
+    renderSuitText(decision,bid(s.HighestBid));
 }
 
 h.append(decision);const pile=document.createElement('span');
@@ -202,9 +355,81 @@ pile.append(String(count));
 h.append(pile);
 el.append(h);const row=document.createElement('div');row.className='cards';el.append(row);const hand=s.Hands[p];if(hand.cards?.length){for(const c of hand.cards){let fn=null;if(own&&s.Phase==='discard'&&p===0)fn=()=>{const k=key(c);if(selected.includes(k))selected=selected.filter(x=>x!==k);else if(selected.length<2)selected.push(k);render()};else if(own&&s.Phase==='playing'&&s.CurrentPlayer===p&&legal.has(key(c)))fn=()=>command({type:'play',player:p,card:c});card(row,c,fn,selected.includes(key(c)))}}else for(let i=0;i<(hand.count||0);i++){const b=document.createElement('span');b.className='card back';b.textContent='▧';row.append(b)}}renderPrikup(s);const savedPool=$('poolSheet');
 $('trick').replaceChildren();
-if(savedPool)$('trick').prepend(savedPool);const trick=s.Trick?.length?s.Trick:s.TrickHistory?.at(-1)?.Cards||[];for(const t of trick){const d=document.createElement('div');d.className='played-card played-'+t.Player;card(d,t.Card);$('trick').append(d)}$('firstMove').textContent=turnLabel(s);
+if(savedPool)$('poolDialog').prepend(savedPool);const trick=s.Trick?.length?s.Trick:s.TrickHistory?.at(-1)?.Cards||[];for(const t of trick){const d=document.createElement('div');d.className='played-card played-'+t.Player;const k=t.Player+':'+key(t.Card);if(!lastTrickKeys.has(k))d.classList.add('fly-in');card(d,t.Card);$('trick').append(d)}lastTrickKeys=new Set(trick.map(t=>t.Player+':'+key(t.Card)));$('firstMove').textContent=turnLabel(s);
 
-const a=$('actions');a.replaceChildren();const add=(label,c)=>button(a,label,()=>command(c));if(s.Finished){a.textContent='Final balance: '+(s.finalBalance||[]).join(' / ')}else if(own&&s.AwaitingCompensation){for(let p=1;p<3;p++)add('Compensate '+name(p),{type:'compensation',choice:p})}else if(own){switch(s.Phase){case 'bidding':for(const b of s.LegalBids||[])add(bid(b),{type:'bid',bid:b});if(s.CanHold)add('Hold',{type:'hold'});break;case 'talon':add('Take Prikup',{type:'take_talon'});break;case 'discard':button(a,'Discard ('+selected.length+'/2)',()=>command({type:'discard',cards:s.Hands[0].cards.filter(c=>selected.includes(key(c)))})).disabled=selected.length!==2;break;case 'contract':for(const b of s.LegalContracts||[])add(bid(b),{type:'contract',bid:b});break;case 'whist':if(s.CanReturnWhist){add('Return whist',{type:'whist_return',decision:'whist'});add('Pass',{type:'whist_return',decision:'pass'})}else if(s.CanChooseMode){add('Open',{type:'whist_mode',mode:'open'});add('Closed',{type:'whist_mode',mode:'closed'})}else{add('Whist',{type:'whist',decision:'whist'});add('Pass',{type:'whist',decision:'pass'});if(s.CanHalfWhist)add('Half whist',{type:'whist',decision:'half_whist'})}break;case 'playing':if(s.FinalBid?.Miser&&!s.MiserClosed&&!s.MiserControllerLocked&&!s.MiserVoted&&s.Declarer!==0){for(let p=0;p<3;p++)if(p!==s.Declarer)add('Controller: '+name(p),{type:'miser_vote',choice:p})}else a.append('Choose a legal card.');break;default:a.append('Phase: '+s.Phase)}}if(own&&s.CanWithoutThree){button(a,'Bez 3 bez whists',()=>{const penalty=3*(s.HighestBid.Level-5)*2;if(confirm('Bez 3 bez whists? Gora +'+penalty))command({type:'without_three'})})}if(s.RoundScored&&!s.Finished&&!s.AwaitingCompensation)button(a,'Next round',()=>{try{decode(window.preferansNext(0));selected=[];refresh();schedule()}catch(e){error(e)}});$('poolTarget').textContent=$('poolLimit').value;
+const a=$('actions');a.replaceChildren();const add=(label,c)=>button(a,label,()=>command(c));if(s.Finished){a.textContent='Final balance: '+(s.finalBalance||[]).join(' / ')}else if(own&&s.AwaitingCompensation){for(let p=1;p<3;p++)add('Compensate '+name(p),{type:'compensation',choice:p})}else if(own){switch(s.Phase){case 'bidding':for(const b of s.LegalBids||[])add(bid(b),{type:'bid',bid:b});if(s.CanHold)add('Hold',{type:'hold'});break;case 'talon':add('Take Prikup',{type:'take_talon'});break;case 'discard':button(a,'Discard ('+selected.length+'/2)',()=>command({type:'discard',cards:s.Hands[0].cards.filter(c=>selected.includes(key(c)))})).disabled=selected.length!==2;break;case 'contract':for(const b of s.LegalContracts||[])add(bid(b),{type:'contract',bid:b});break;case 'whist':if(s.CanReturnWhist){add('Return whist',{type:'whist_return',decision:'whist'});add('Pass',{type:'whist_return',decision:'pass'})}else if(s.CanChooseMode){add('Open',{type:'whist_mode',mode:'open'});add('Closed',{type:'whist_mode',mode:'closed'})}else{add('Whist',{type:'whist',decision:'whist'});add('Pass',{type:'whist',decision:'pass'});if(s.CanHalfWhist)add('Half whist',{type:'whist',decision:'half_whist'})}break;case 'playing':if(s.FinalBid?.Miser&&!s.MiserClosed&&!s.MiserControllerLocked&&!s.MiserVoted&&s.Declarer!==0){for(let p=0;p<3;p++)if(p!==s.Declarer)add('Controller: '+name(p),{type:'miser_vote',choice:p})}else a.append('Choose a legal card.');break;default:a.append('Phase: '+s.Phase)}}if(s.Phase==='playing'&&!s.Finished&&!s.RoundScored){
+    const remaining=10-s.Tricks.reduce((x,y)=>x+y,0);
+    const claim=s.claim;
+
+    if(claim?.Active){
+        const target=claim.Target-s.Tricks[claim.Player];
+
+        const label=document.createElement('span');
+        label.textContent=name(claim.Player)+
+            ': '+target+' remaining tricks';
+
+        a.append(label);
+
+        if(claim.Required?.[0]&&claim.Votes?.[0]===0){
+            add('Accept',{
+                type:'claim_vote',
+                ClaimID:claim.ID,
+                agree:true
+            });
+
+            add('Reject',{
+                type:'claim_vote',
+                ClaimID:claim.ID,
+                agree:false
+            });
+        }
+    }else if(own&&remaining>0){
+        if(s.FinalBid?.Miser){
+            if(s.Declarer===0&&
+               (s.MiserClosed||s.MiserControllerLocked)){
+
+                add('No more tricks',{
+                    type:'claim',
+                    ClaimKind:'zero'
+                });
+
+                button(a,'Take N',()=>{
+                    const value=prompt(
+                        'Additional tricks (1-'+remaining+')',
+                        '1'
+                    );
+
+                    if(value===null)return;
+
+                    const n=Number(value);
+
+                    if(!Number.isInteger(n)||
+                       n<1||n>remaining){
+                        alert('Invalid number of tricks');
+                        return;
+                    }
+
+                    command({
+                        type:'claim',
+                        ClaimKind:'number',
+                        ClaimTarget:s.Tricks[0]+n
+                    });
+                });
+            }
+        }else if(!s.Raspas){
+            add('All mine',{
+                type:'claim',
+                ClaimKind:'all'
+            });
+
+            add('No more tricks',{
+                type:'claim',
+                ClaimKind:'zero'
+            });
+        }
+    }
+}
+if(own&&s.CanWithoutThree){button(a,'Bez 3 bez whists',()=>{const penalty=3*(s.HighestBid.Level-5)*2;if(confirm('Bez 3 bez whists? Gora +'+penalty))command({type:'without_three'})})}if(s.RoundScored&&!s.Finished&&!s.AwaitingCompensation)button(a,'Next round',()=>{try{decode(window.preferansNext(0));selected=[];refresh();schedule()}catch(e){error(e)}});$('poolTarget').textContent=$('poolLimit').value;
 s.Scores.forEach((v,p)=>{
 scoreValue('m'+p,v.Mountain,65);
 scoreValue('pool'+p,v.Pool,p===0?65:25);
@@ -235,6 +460,25 @@ function renderPrikup(v){
   else{const b=document.createElement('span');b.className='card back';b.setAttribute('aria-label','Hidden card');el.append(b)}
  }
 }
+function renderSuitText(el,text){
+    el.replaceChildren();
+    const suits={
+        '\u2660':'spade',
+        '\u2663':'club',
+        '\u2666':'diamond',
+        '\u2665':'heart'
+    };
+    for(const ch of String(text)){
+        if(suits[ch]){
+            const span=document.createElement('span');
+            span.className='contract-suit '+suits[ch];
+            span.textContent=ch;
+            el.append(span);
+        }else{
+            el.append(document.createTextNode(ch));
+        }
+    }
+}
 function gameLabel(v){
  if(v.WithoutThree)return 'Game: '+bid(v.FinalBid)+' · Bez 3';
  if(v.Raspas)return 'Game: Raspas';
@@ -248,7 +492,7 @@ function turnLabel(v){
  const player=v.actionPlayer;
  const turn=Number.isInteger(player)&&player>=0?'Turn: '+name(player):'Waiting…';
  if(v.Phase==='playing'&&!v.Trick?.length&&!v.TrickHistory?.length&&v.CurrentPlayer>=0&&player===v.CurrentPlayer)return 'First move: '+name(player);
- if(['bidding','talon','discard','contract','whist'].includes(v.Phase)&&!v.Raspas&&Number.isInteger(v.Dealer)&&v.Dealer>=0)return turn+' · First move: '+name((v.Dealer+1)%3);
+ if(['talon','discard','contract','whist'].includes(v.Phase)&&!v.Raspas&&Number.isInteger(v.Dealer)&&v.Dealer>=0)return turn+' · First move: '+name((v.Dealer+1)%3);
  return turn;
 }
 function scoreValue(id,value,width){const el=$(id);el.textContent=value;el.removeAttribute('textLength');el.removeAttribute('lengthAdjust');if(el.getComputedTextLength()>width){el.setAttribute('textLength',width);el.setAttribute('lengthAdjust','spacingAndGlyphs')}}
@@ -257,7 +501,7 @@ function unlockSound(){if(!soundEnabled)return;try{const Audio=window.AudioConte
 function cue(kind,delay=0){if(!soundEnabled||audioContext?.state!=='running')return;try{const notes={card:[[480,.045]],bid:[[520,.065],[660,.045]],turn:[[780,.075],[960,.065]],end:[[660,.09],[520,.09],[390,.12]]}[kind]||[];let t=audioContext.currentTime+delay;for(const [frequency,duration] of notes){const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.075,t+.006);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+duration+.005);osc.onended=()=>{osc.disconnect();gain.disconnect()};t+=duration+.025}}catch{}}
 function commandCue(c){if(c?.type==='play')cue('card');else if(['bid','contract','hold'].includes(c?.type))cue('bid')}
 $('sound').onclick=()=>{soundEnabled=!soundEnabled;$('sound').textContent=soundEnabled?'🔊 Sound':'🔇 Sound';$('sound').setAttribute('aria-pressed',String(soundEnabled));$('sound').setAttribute('aria-label',soundEnabled?'Sound on':'Sound off');if(soundEnabled){unlockSound();cue('turn')}else if(audioContext?.state==='running')audioContext.suspend().catch(()=>{})};
-$('start').onclick=async()=>{if(busy)return;unlockSound();busy=true;$('start').disabled=true;try{if(!loaded){$('status').textContent='Loading engine…';const go=new Go();const r=await fetch('./engine.wasm',{cache:'no-store'});if(!r.ok)throw Error('Cannot load engine.wasm');const wasm=await WebAssembly.instantiate(await r.arrayBuffer(),go.importObject);go.run(wasm.instance).catch(error);if(typeof window.preferansBotStep!=='function')throw Error('Bot API missing');loaded=true}decode(window.preferansNew($("twoPassRaspas").checked,Number($("poolLimit").value)));$("poolLimit").disabled=true;$("twoPassRaspas").disabled=true;refresh();$('pause').disabled=false;busy=false;schedule()}catch(e){busy=false;$('start').disabled=false;error(e)}};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume bots':'Pause bots';if(paused)clearTimeout(timer);else schedule()};</script>
+$('start').onclick=async()=>{if(busy)return;unlockSound();busy=true;$('start').disabled=true;try{if(!loaded){$('status').textContent='Loading engine…';const go=new Go();const r=await fetch('./engine.wasm',{cache:'no-store'});if(!r.ok)throw Error('Cannot load engine.wasm');const wasm=await WebAssembly.instantiate(await r.arrayBuffer(),go.importObject);go.run(wasm.instance).catch(error);if(typeof window.preferansBotStep!=='function')throw Error('Bot API missing');loaded=true}clearTimeout(timer);paused=false;selected=[];lastTrickKeys.clear();$("pause").textContent="Pause bots";decode(window.preferansNew($("twoPassRaspas").checked,Number($("poolLimit").value)));$("poolLimit").disabled=true;$("twoPassRaspas").disabled=true;refresh();$('pause').disabled=false;busy=false;schedule()}catch(e){busy=false;$('start').disabled=false;error(e)}};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume bots':'Pause bots';if(paused)clearTimeout(timer);else schedule()};</script>
 <script>
 'use strict';
 (() => {
@@ -302,7 +546,18 @@ $('start').onclick=async()=>{if(busy)return;unlockSound();busy=true;$('start').d
    status.textContent = 'Offline download unavailable';
  });
 })();
-</script></body></html>
+</script><div style="text-align:center;padding:10px 0;color:#a8c8bc">
+    <div style="font-size:22px;font-weight:800;color:#4ade80">
+        Preferansi
+    </div>
+    <div style="font-size:12px">
+        Exclusively for My Friends
+    </div>
+    <div style="font-size:11px;margin-top:4px">
+        by Shalx
+    </div>
+</div>
+</body></html>
 
 
 
