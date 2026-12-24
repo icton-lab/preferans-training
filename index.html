@@ -52,7 +52,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .pile-card{display:inline-block;width:23px;height:15px;border:1px solid #e6eff8;border-radius:3px;background:repeating-linear-gradient(45deg,#2458a6,#2458a6 3px,#3877c4 3px,#3877c4 6px);box-shadow:2px 2px 0 #143f79}
 .cards{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:36px}
 .card{background:#fff;color:#171c22;border:2px solid transparent;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;min-width:0;width:44px;height:62px;flex:0 0 auto;padding:0;text-align:center;font-weight:800;font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0;box-shadow:0 2px 3px #0003}
-.card.heart{color:#d51d32}.card.diamond{color:#175bc4}.card.club,.card.spade{color:#161616}
+.card.heart{color:#d51d32}.card.diamond{color:#d51d32}.card.club,.card.spade{color:#161616}
 .card.selected{border-color:var(--yellow);background:#fff8a6;box-shadow:0 0 0 2px #202b34}
 button.card:hover:not(:disabled){border-color:var(--yellow);transform:translateY(-2px)}
 .card.back{background:repeating-linear-gradient(45deg,#2255a2,#2255a2 3px,#3678c7 3px,#3678c7 6px);border:2px solid #d9e8ff;color:transparent}
@@ -194,7 +194,7 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px}
     }
 }
 /* Four-color card design */
-.card.club{color:#269b45}
+.card.club{color:#161616}
 .card.spade{color:#161616}
 
 .card:not(.back){
@@ -235,7 +235,494 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px}
 .contract-suit.club{color:#4ade80}
 .contract-suit.diamond{color:#60a5fa}
 .contract-suit.heart{color:#ff5252}
-</style></head><body><main><section id="settings">
+/* Preferansi UI 2.0 */
+.card.heart,.card.diamond{color:#d51d32}
+.card.club,.card.spade{color:#161616}
+
+.contract-suit{
+    background:#fff;
+    border-radius:3px;
+    padding:0 3px;
+}
+.contract-suit.heart,
+.contract-suit.diamond{color:#d51d32}
+.contract-suit.club,
+.contract-suit.spade{color:#161616}
+
+#p0 .card{
+    width:clamp(25px,8%,66px);
+    max-width:66px;
+    height:94px;
+    font-size:26px;
+}
+#p0 .card-rank{font-size:1em}
+#p0 .card-suit{font-size:1.65em}
+
+#p0 .cards:has(.card:nth-child(11)) .card{
+    width:calc((100% - 44px)/12);
+}
+#roundStatus{
+    grid-area:1/2/2/3;
+}
+#info{
+    font-size:23px;
+    font-weight:800;
+}
+#trick{padding-top:60px}
+
+@media(max-width:650px){
+    #roundStatus{grid-area:1/2/2/3}
+    #trick{padding-top:0}
+    #p0 .card{
+        width:calc((100% - 18px)/10);
+        height:65px;
+        font-size:clamp(12px,4.5vw,23px);
+    }
+    #p0 .cards:has(.card:nth-child(11)) .card{
+        width:calc((100% - 22px)/12);
+    }
+    #info{font-size:18px}
+}
+/* Full-width playing table */
+main{
+    display:flex;
+    flex-direction:column;
+    max-width:1440px;
+    width:100%;
+    padding:6px;
+    gap:6px;
+}
+#game{width:100%;position:relative}
+#settings,#controls{width:100%}
+#settings{
+    flex-direction:row;
+    align-items:center;
+}
+#controls button{flex:0 1 auto}
+#status{display:none}
+#actions{
+    width:100%;
+    min-height:0;
+    max-height:none;
+    justify-content:center;
+    overflow:visible;
+}
+#p0 .card{
+    width:calc((100% - 36px)/10);
+    max-width:90px;
+    height:120px;
+    font-size:32px;
+}
+#p0 .cards:has(.card:nth-child(11)) .card{
+    width:calc((100% - 44px)/12);
+}
+#gameMenu{
+    width:min(420px,94vw);
+    max-height:90dvh;
+    background:#19252d;
+    color:white;
+    border:1px solid #83939e;
+    border-radius:12px;
+}
+#gameMenu::backdrop{background:#0009}
+#gameToolbar{
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+}
+#closeMenu{width:100%;margin-top:8px}
+#scoreCorner svg{display:block}
+
+@media(orientation:landscape) and (max-height:600px){
+    main{padding:3px;gap:3px}
+    #game{padding:4px}
+    #p0{padding:3px;min-height:0}
+    #p0 .cards{gap:2px}
+    #p0 .card{
+        width:calc((100% - 18px)/10);
+        max-width:110px;
+        height:clamp(65px,28dvh,130px);
+        font-size:clamp(18px,6dvh,34px);
+    }
+    #p0 .cards:has(.card:nth-child(11)) .card{
+        width:calc((100% - 22px)/12);
+    }
+    .opponents .player{min-height:0;padding:3px}
+    .opponents .card{height:28px}
+    .opponents .cards{min-height:28px}
+    #trick{
+        grid-template-rows:42px 42px;
+        min-height:84px;
+        padding-top:0;
+    }
+    #tableArea{margin-top:2px}
+    #actions{padding:3px;gap:3px}
+    #actions button{min-height:28px;padding:3px 7px}
+}
+@media(orientation:portrait) and (max-width:650px){
+    #p0 .card{
+        height:65px;
+        font-size:clamp(12px,4.5vw,23px);
+    }
+}
+/* Compact screen fit */
+#gameToolbar button{
+    min-height:30px;
+    padding:3px 9px;
+}
+#trick{
+    padding-top:0;
+    grid-template-rows:60px 60px;
+    min-height:120px;
+}
+#p0 .card{
+    height:clamp(65px,17dvh,120px);
+}
+#actions{
+    padding:6px;
+    gap:4px;
+}
+#actions button{
+    min-height:30px;
+    padding:4px 8px;
+}
+@media(orientation:landscape) and (max-height:600px){
+    #trick{
+        grid-template-rows:36px 36px;
+        min-height:72px;
+    }
+    #p0 .card{
+        height:clamp(65px,28dvh,130px);
+    }
+}
+.contract-suit{
+    background:transparent;
+    padding:0;
+    border-radius:0;
+    font-size:1.2em;
+}
+.contract-suit.spade,
+.contract-suit.club{color:#ffffff}
+.contract-suit.heart,
+.contract-suit.diamond{color:#ff5252}
+/* Stable playing area */
+#actions{
+    height:82px;
+    min-height:82px;
+    max-height:82px;
+    overflow-y:auto;
+    align-content:center;
+    align-items:center;
+}
+#roundStatus{
+    position:relative;
+}
+#trick{
+    margin-top:42px;
+}
+#p0{
+    flex-shrink:0;
+}
+@media(orientation:landscape) and (max-height:600px){
+    #actions{
+        height:64px;
+        min-height:64px;
+        max-height:64px;
+    }
+    #trick{margin-top:32px}
+}
+.contract-suit{
+    background:transparent;
+    padding:0;
+    border-radius:0;
+    font-size:1.2em;
+}
+.contract-suit.spade,
+.contract-suit.club{color:#ffffff}
+.contract-suit.heart,
+.contract-suit.diamond{color:#ff5252}
+/* Maximize hand cards */
+@media(min-width:1000px){
+    #p0{
+        position:relative;
+        padding:5px;
+    }
+    #p0 h2{
+        position:absolute;
+        top:6px;
+        left:8px;
+        right:8px;
+        margin:0;
+        pointer-events:none;
+    }
+    #p0 .cards{
+        width:76%;
+        margin:0 auto;
+        gap:4px;
+    }
+    #p0 .card{
+        width:calc((100% - 36px)/10);
+        max-width:100px;
+        height:clamp(95px,22dvh,145px);
+        font-size:36px;
+    }
+    #p0 .cards:has(.card:nth-child(11)) .card{
+        width:calc((100% - 44px)/12);
+    }
+}
+/* Mobile landscape layout */
+@media(orientation:landscape) and (max-height:600px){
+    main{padding:2px;gap:2px}
+    #gameToolbar button{
+        min-height:26px;
+        padding:2px 7px;
+    }
+    #gameToolbar svg{height:20px}
+    #game{padding:3px}
+    .opponents{gap:4px}
+    .opponents .player{
+        padding:3px;
+        min-height:0;
+    }
+    .player h2{
+        font-size:12px;
+        min-height:16px;
+        margin:0 0 3px;
+    }
+    .opponents .cards{min-height:24px}
+    .opponents .card{height:24px}
+    #tableArea{
+        display:grid;
+        grid-template-columns:1fr 1fr 1fr;
+        grid-template-rows:34px 78px;
+        margin:0;
+    }
+    #talon{grid-area:1/1/2/2}
+    #roundStatus{grid-area:1/2/2/3}
+    #info{font-size:15px;min-height:16px}
+    #firstMove{font-size:11px;min-height:14px}
+    #trick{
+        grid-area:2/1/3/4;
+        grid-template-columns:repeat(3,48px);
+        grid-template-rows:39px 39px;
+        min-height:78px;
+        margin:0;
+        padding:0;
+    }
+    .played-card .card{
+        width:30px;
+        height:38px;
+        font-size:14px;
+    }
+    #actions{
+        height:54px;
+        min-height:54px;
+        max-height:54px;
+        padding:2px;
+        gap:3px;
+    }
+    #actions button{
+        min-height:24px;
+        padding:2px 6px;
+        font-size:12px;
+    }
+    #p0{padding:3px;min-height:0}
+    #p0 h2{position:static;margin:0}
+    #p0 .cards{width:100%;gap:2px}
+    #p0 .card{
+        width:calc((100% - 18px)/10);
+        height:clamp(50px,24dvh,120px);
+        font-size:clamp(16px,5.5dvh,30px);
+    }
+    #p0 .cards:has(.card:nth-child(11)) .card{
+        width:calc((100% - 22px)/12);
+    }
+    body:has(#game:not([hidden])) > div:last-child{
+        display:none;
+    }
+}
+/* Live game dashboard */
+#gameToolbar{
+    align-items:center;
+    gap:8px;
+    min-height:42px;
+}
+#dashboard{
+    flex:1;
+    min-width:0;
+    display:grid;
+    grid-template-columns:1fr 1.5fr 1fr;
+    align-items:center;
+    text-align:center;
+    gap:5px;
+}
+#dashboard #roundStatus{
+    position:static;
+    padding:0;
+}
+#dashboard #info{
+    font-size:22px;
+    line-height:1.2;
+}
+#dashboard #firstMove{
+    font-size:13px;
+    min-height:16px;
+}
+#tricksLeft,#tricksRight{
+    font-size:17px;
+    font-weight:700;
+    color:#e8d59b;
+}
+#trick{
+    margin-top:0;
+    padding-top:0;
+    grid-template-columns:repeat(3,90px);
+    grid-template-rows:72px 72px;
+    min-height:144px;
+}
+.played-card .card{
+    width:50px;
+    height:68px;
+    font-size:23px;
+}
+@media(orientation:landscape) and (max-height:600px){
+    #gameToolbar{min-height:32px}
+    #dashboard #info{font-size:15px}
+    #dashboard #firstMove{font-size:11px}
+    #tricksLeft,#tricksRight{font-size:12px}
+    #tableArea{grid-template-rows:78px}
+    #trick{
+        grid-area:1/1/2/4;
+        grid-template-columns:repeat(3,60px);
+        grid-template-rows:39px 39px;
+        min-height:78px;
+    }
+    .played-card .card{
+        width:30px;
+        height:38px;
+        font-size:14px;
+    }
+}
+@media(orientation:portrait) and (max-width:650px){
+    #dashboard #info{font-size:15px}
+    #dashboard #firstMove{font-size:11px}
+    #tricksLeft,#tricksRight{font-size:11px}
+    #trick{
+        grid-template-columns:repeat(3,48px);
+        grid-template-rows:52px 52px;
+        min-height:104px;
+    }
+    .played-card .card{
+        width:35px;
+        height:48px;
+        font-size:17px;
+    }
+}
+/* Preferansi Classic cards */
+.card:has(.classic-card){
+    padding:0;
+    background:#fffdf5;
+    border-radius:5px;
+    box-shadow:0 2px 5px #0004;
+}
+.classic-card{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:fill;
+    border-radius:4px;
+    pointer-events:none;
+    user-select:none;
+}
+/* Active player - golden indicator */
+.player.active {
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.player h2::before,
+#p0.active h2::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    min-width: 9px;
+    border-radius: 50%;
+    background: #e8bc65;
+    box-shadow: 0 0 8px #e8bc6599;
+    visibility: hidden;
+}
+
+.player.active h2::before,
+#p0.active h2::before {
+    visibility: visible;
+}
+
+.player.active h2 {
+    color: #e8ce8c;
+}
+.player {
+    transition: background-color .2s ease;
+}
+
+.player.active {
+    background-color: #354b40;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.player h2::before {
+    flex: 0 0 9px;
+    width: 9px;
+    height: 9px;
+    padding: 0;
+}
+/* Preferansi Classic - card backs */
+.card.back,
+.pile-card {
+    background-color: #792e3b;
+    background-image:
+        repeating-linear-gradient(
+            45deg,
+            transparent 0 4px,
+            #d7b68a80 4px 5px
+        ),
+        repeating-linear-gradient(
+            -45deg,
+            transparent 0 4px,
+            #d7b68a80 4px 5px
+        );
+    border: 2px solid #fff0d5;
+    box-shadow:
+        inset 0 0 0 1px #792e3b,
+        0 2px 3px #0003;
+}
+
+.pile-card {
+    border-width: 1px;
+    box-shadow: 2px 2px 0 #50202a;
+}
+</style></head><body><main><div id="gameToolbar">
+<button type="button" aria-label="Menu"
+ onclick="document.getElementById('gameMenu').showModal()">
+ &#9776;
+</button>
+<div id="dashboard">
+    <span id="tricksLeft"></span>
+    <div id="roundStatus">
+        <div id="info"></div>
+        <div id="firstMove" aria-live="polite"></div>
+    </div>
+    <span id="tricksRight"></span>
+</div><button id="scoreCorner" type="button" aria-label="Score"
+ onclick="document.getElementById('poolDialog').showModal()">
+<svg width="30" height="26" viewBox="0 0 30 26">
+<path d="M15 2 L28 24 H2 Z M15 2 V16 L2 24 M15 16 L28 24"
+ fill="none" stroke="currentColor" stroke-width="1.5"/>
+</svg>
+</button>
+</div>
+<dialog id="gameMenu"><section id="settings">
 <label>Pool limit:
 <select id="poolLimit">
 <option value="10">10</option>
@@ -248,7 +735,7 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px}
 Two passes - Raspas
 </label>
 </section>
-<aside id="controls"><button id="start">Start game</button><button id="pause" disabled>Pause bots</button><button id="finishSession" disabled>Finish session</button><button id="sound" type="button" aria-pressed="true" aria-label="Sound on">🔊 Sound</button><button id="installApp" type="button" hidden>Install app</button><button id="showScore" type="button" onclick="document.getElementById('poolDialog').showModal()">Score</button><span id="status" role="status">Ready</span><span id="pwaStatus" role="status"></span></aside><div id="game" hidden><div class="opponents"><section id="p1" class="player"></section><section id="p2" class="player"></section></div><section id="tableArea"><div id="talon" class="cards"></div><div id="roundStatus"><div id="info"></div><div id="firstMove" aria-live="polite"></div></div><div id="trick"></div></section><section id="p0" class="player"></section><section id="poolSheet" aria-label="Score sheet">
+<aside id="controls"><button id="start" onclick="">Start game</button><button id="pause" disabled>Pause bots</button><button id="finishSession" disabled>Finish session</button><button id="sound" type="button" aria-pressed="true" aria-label="Sound on">🔊 Sound</button><button id="installApp" type="button" hidden>Install app</button><button hidden id="showScore" type="button" onclick="document.getElementById('poolDialog').showModal()">Score</button><span id="status" role="status">Ready</span><span id="pwaStatus" role="status"></span></aside><button id="closeMenu" onclick="this.closest('dialog').close()">Close</button></dialog><div id="game" hidden><div class="opponents"><section id="p1" class="player"></section><section id="p2" class="player"></section></div><section id="tableArea"><div id="talon" class="cards"></div><div id="trick"></div></section><section id="actions" hidden aria-label="Game actions"></section><section id="p0" class="player"></section><section id="poolSheet" aria-label="Score sheet">
 <svg viewBox="0 0 370 370" role="img" aria-label="Pool, Gora and Whists">
 <rect x="5" y="5" width="360" height="360" rx="6" fill="#20343b" stroke="#a8bac4"/>
 <path d="M77 5 V293 H293 V5
@@ -286,14 +773,14 @@ fill="#ffeb00" stroke="#ffeb00"/>
 fill="#172026" text-anchor="middle"
 font-size="24" font-weight="bold">20</text>
 </svg><div class="score-key"><span class="pool">Pool</span><span class="gora">Gora</span><span class="whists">Whists</span></div>
-</section><section hidden><h2>Score</h2><table><thead><tr><th>Player</th><th>Pool</th><th>Mountain</th><th>Whists</th><th>Tricks</th></tr></thead><tbody id="scores"></tbody></table></section><section hidden><h2>Actions</h2><div id="log"></div></section></div><section id="actions" hidden aria-label="Game actions"></section><p id="error" role="alert"></p></main><dialog id="poolDialog">
+</section><section hidden><h2>Score</h2><table><thead><tr><th>Player</th><th>Pool</th><th>Mountain</th><th>Whists</th><th>Tricks</th></tr></thead><tbody id="scores"></tbody></table></section><section hidden><h2>Actions</h2><div id="log"></div></section></div><p id="error" role="alert"></p></main><dialog id="poolDialog">
 <button id="closeScore" type="button"
 onclick="document.getElementById('poolDialog').close()">Close</button>
 </dialog><script src="./wasm_exec.js"></script><script>
 'use strict';const $=id=>document.getElementById(id),names=['You','Jora','Buba'];let s=null,timer=null,paused=false,busy=false,selected=[],loaded=false;const name=p=>names[p]??'—';const key=c=>c.suit+':'+c.rank;const bid=b=>!b?'—':b.Pass?'Pass':(b.Miser?'Miser':b.Level+b.Suit)+(b.NoTalon?'*':'');function decode(raw){const r=JSON.parse(raw);if(!r.ok)throw Error(r.error);return r}function error(e){$('error').textContent=e.message||String(e)}function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d);while($('log').children.length>40)$('log').lastChild.remove()}function button(parent,label,fn){const b=document.createElement('button');b.textContent=label;
 if(label.includes('♥'))b.style.color='#d51d32';
-else if(label.includes('♦'))b.style.color='#175bc4';
-else if(label.includes(String.fromCharCode(9827)))b.style.color='#269b45';
+else if(label.includes('♦'))b.style.color='#d51d32';
+else if(label.includes(String.fromCharCode(9827)))b.style.color='#161616';
 else b.style.color='#161616';
 b.onclick=fn;parent.append(b);return b}function card(parent,c,fn,sel=false){const e=document.createElement(fn?'button':'span');e.className='card'+('♥♦'.includes(c.suit)?' red':'')+(sel?' selected':'');e.classList.add(({'♠':'spade','♣':'club','♦':'diamond','♥':'heart','S':'spade','C':'club','D':'diamond','H':'heart'})[c.suit]||'spade');const rank=document.createElement('span');
 rank.className='card-rank';
@@ -301,7 +788,31 @@ rank.textContent=c.rank;
 const suit=document.createElement('span');
 suit.className='card-suit';
 suit.textContent=c.suit;
-e.append(rank,suit);if(fn)e.onclick=fn;parent.append(e)}function refresh(){const previous=s;s=decode(window.preferansState(0)).state;render();if(previous){if((s.RoundScored&&!previous.RoundScored)||s.Finished&&!previous.Finished)cue('end');else if(s.actionPlayer===0&&previous.actionPlayer!==0&&!s.Finished)cue('turn',.10)}else if(s.actionPlayer===0)cue('turn')}function command(c){if(busy)return;try{$('error').textContent='';decode(window.preferansCommand(0,JSON.stringify(c)));selected=[];log('You: '+describe(c));commandCue(c);refresh();schedule()}catch(e){error(e)}}function describe(c){if(!c)return '';return c.type+(c.type==='bid'||c.type==='contract'?' '+bid(c.bid):c.type==='play'?' '+c.card.rank+c.card.suit:c.decision?' '+c.decision:c.mode?' '+c.mode:'')}function schedule(){clearTimeout(timer);if(!s||paused||busy||s.Finished)return;if(s.actionPlayer===1||
+const suitName={
+    '♠':'spades','♣':'clubs',
+    '♦':'diamonds','♥':'hearts',
+    S:'spades',C:'clubs',
+    D:'diamonds',H:'hearts'
+}[c.suit];
+
+const rankName={
+    J:'jack',Q:'queen',K:'king',A:'ace'
+}[c.rank]||String(c.rank);
+
+const img=document.createElement('img');
+img.className='classic-card';
+img.src='./cards/'+rankName+'_of_'+suitName+'.svg';
+img.alt=c.rank+c.suit;
+img.draggable=false;
+
+img.onerror=()=>{
+    img.remove();
+    e.append(rank,suit);
+};
+
+e.append(img);
+if(fn)e.onclick=fn;
+parent.append(e)}function refresh(){const previous=s;s=decode(window.preferansState(0)).state;render();if(previous){if((s.RoundScored&&!previous.RoundScored)||s.Finished&&!previous.Finished)cue('end');else if(s.actionPlayer===0&&previous.actionPlayer!==0&&!s.Finished)cue('turn',.10)}else if(s.actionPlayer===0)cue('turn')}function command(c){if(busy)return;try{$('error').textContent='';decode(window.preferansCommand(0,JSON.stringify(c)));selected=[];log('You: '+describe(c));commandCue(c);refresh();schedule()}catch(e){error(e)}}function describe(c){if(!c)return '';return c.type+(c.type==='bid'||c.type==='contract'?' '+bid(c.bid):c.type==='play'?' '+c.card.rank+c.card.suit:c.decision?' '+c.decision:c.mode?' '+c.mode:'')}function schedule(){clearTimeout(timer);if(!s||paused||busy||s.Finished)return;if(s.actionPlayer===1||
    s.actionPlayer===2||
    s.claim?.Active||
    (s.FinishVotes?.[0]&&
@@ -356,6 +867,14 @@ h.append(pile);
 el.append(h);const row=document.createElement('div');row.className='cards';el.append(row);const hand=s.Hands[p];if(hand.cards?.length){for(const c of hand.cards){let fn=null;if(own&&s.Phase==='discard'&&p===0)fn=()=>{const k=key(c);if(selected.includes(k))selected=selected.filter(x=>x!==k);else if(selected.length<2)selected.push(k);render()};else if(own&&s.Phase==='playing'&&s.CurrentPlayer===p&&legal.has(key(c)))fn=()=>command({type:'play',player:p,card:c});card(row,c,fn,selected.includes(key(c)))}}else for(let i=0;i<(hand.count||0);i++){const b=document.createElement('span');b.className='card back';b.textContent='▧';row.append(b)}}renderPrikup(s);const savedPool=$('poolSheet');
 $('trick').replaceChildren();
 if(savedPool)$('poolDialog').prepend(savedPool);const trick=s.Trick?.length?s.Trick:s.TrickHistory?.at(-1)?.Cards||[];for(const t of trick){const d=document.createElement('div');d.className='played-card played-'+t.Player;const k=t.Player+':'+key(t.Card);if(!lastTrickKeys.has(k))d.classList.add('fly-in');card(d,t.Card);$('trick').append(d)}lastTrickKeys=new Set(trick.map(t=>t.Player+':'+key(t.Card)));$('firstMove').textContent=turnLabel(s);
+$('tricksLeft').textContent =
+    'Jora: '+(s.Tricks?.[1]??0);
+$('tricksRight').textContent =
+    'Buba: '+(s.Tricks?.[2]??0);
+if(s.Phase==='playing'||s.RoundScored){
+    $('firstMove').textContent +=
+        ' | You: '+(s.Tricks?.[0]??0);
+}
 
 const a=$('actions');a.replaceChildren();const add=(label,c)=>button(a,label,()=>command(c));if(s.Finished){a.textContent='Final balance: '+(s.finalBalance||[]).join(' / ')}else if(own&&s.AwaitingCompensation){for(let p=1;p<3;p++)add('Compensate '+name(p),{type:'compensation',choice:p})}else if(own){switch(s.Phase){case 'bidding':for(const b of s.LegalBids||[])add(bid(b),{type:'bid',bid:b});if(s.CanHold)add('Hold',{type:'hold'});break;case 'talon':add('Take Prikup',{type:'take_talon'});break;case 'discard':button(a,'Discard ('+selected.length+'/2)',()=>command({type:'discard',cards:s.Hands[0].cards.filter(c=>selected.includes(key(c)))})).disabled=selected.length!==2;break;case 'contract':for(const b of s.LegalContracts||[])add(bid(b),{type:'contract',bid:b});break;case 'whist':if(s.CanReturnWhist){add('Return whist',{type:'whist_return',decision:'whist'});add('Pass',{type:'whist_return',decision:'pass'})}else if(s.CanChooseMode){add('Open',{type:'whist_mode',mode:'open'});add('Closed',{type:'whist_mode',mode:'closed'})}else{add('Whist',{type:'whist',decision:'whist'});add('Pass',{type:'whist',decision:'pass'});if(s.CanHalfWhist)add('Half whist',{type:'whist',decision:'half_whist'})}break;case 'playing':if(s.FinalBid?.Miser&&!s.MiserClosed&&!s.MiserControllerLocked&&!s.MiserVoted&&s.Declarer!==0){for(let p=0;p<3;p++)if(p!==s.Declarer)add('Controller: '+name(p),{type:'miser_vote',choice:p})}else a.append('Choose a legal card.');break;default:a.append('Phase: '+s.Phase)}}if(s.Phase==='playing'&&!s.Finished&&!s.RoundScored){
     const remaining=10-s.Tricks.reduce((x,y)=>x+y,0);
@@ -480,11 +999,15 @@ function renderSuitText(el,text){
     }
 }
 function gameLabel(v){
- if(v.WithoutThree)return 'Game: '+bid(v.FinalBid)+' · Bez 3';
- if(v.Raspas)return 'Game: Raspas';
- if(v.FinalBid?.Miser||v.FinalBid?.Level)return 'Game: '+bid(v.FinalBid);
- const phase={bidding:'Bidding',talon:'Prikup',discard:'Discard',contract:'Contract',whist:'Whist',playing:'Playing'}[v.Phase]||v.Phase||'Ready';
- return phase+(v.HighestBidder>=0&&v.HighestBid&&!v.HighestBid.Pass?' · '+bid(v.HighestBid):'');
+ if(v.Raspas)return 'Raspas';
+ if(v.FinalBid?.Miser||v.FinalBid?.Level){
+  return name(v.Declarer)+' '+bid(v.FinalBid)
+   +(v.WithoutThree?' - Bez 3':'');
+ }
+ if(v.HighestBidder>=0&&v.HighestBid&&!v.HighestBid.Pass){
+  return name(v.HighestBidder)+' '+bid(v.HighestBid);
+ }
+ return '';
 }
 function turnLabel(v){
  if(v.Finished)return 'Session finished';
@@ -501,7 +1024,7 @@ function unlockSound(){if(!soundEnabled)return;try{const Audio=window.AudioConte
 function cue(kind,delay=0){if(!soundEnabled||audioContext?.state!=='running')return;try{const notes={card:[[480,.045]],bid:[[520,.065],[660,.045]],turn:[[780,.075],[960,.065]],end:[[660,.09],[520,.09],[390,.12]]}[kind]||[];let t=audioContext.currentTime+delay;for(const [frequency,duration] of notes){const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.075,t+.006);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+duration+.005);osc.onended=()=>{osc.disconnect();gain.disconnect()};t+=duration+.025}}catch{}}
 function commandCue(c){if(c?.type==='play')cue('card');else if(['bid','contract','hold'].includes(c?.type))cue('bid')}
 $('sound').onclick=()=>{soundEnabled=!soundEnabled;$('sound').textContent=soundEnabled?'🔊 Sound':'🔇 Sound';$('sound').setAttribute('aria-pressed',String(soundEnabled));$('sound').setAttribute('aria-label',soundEnabled?'Sound on':'Sound off');if(soundEnabled){unlockSound();cue('turn')}else if(audioContext?.state==='running')audioContext.suspend().catch(()=>{})};
-$('start').onclick=async()=>{if(busy)return;unlockSound();busy=true;$('start').disabled=true;try{if(!loaded){$('status').textContent='Loading engine…';const go=new Go();const r=await fetch('./engine.wasm',{cache:'no-store'});if(!r.ok)throw Error('Cannot load engine.wasm');const wasm=await WebAssembly.instantiate(await r.arrayBuffer(),go.importObject);go.run(wasm.instance).catch(error);if(typeof window.preferansBotStep!=='function')throw Error('Bot API missing');loaded=true}clearTimeout(timer);paused=false;selected=[];lastTrickKeys.clear();$("pause").textContent="Pause bots";decode(window.preferansNew($("twoPassRaspas").checked,Number($("poolLimit").value)));$("poolLimit").disabled=true;$("twoPassRaspas").disabled=true;refresh();$('pause').disabled=false;busy=false;schedule()}catch(e){busy=false;$('start').disabled=false;error(e)}};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume bots':'Pause bots';if(paused)clearTimeout(timer);else schedule()};</script>
+$('start').onclick=async()=>{if(busy)return;unlockSound();busy=true;$('start').disabled=true;try{if(!loaded){$('status').textContent='Loading engine…';const go=new Go();const r=await fetch('./engine.wasm',{cache:'no-store'});if(!r.ok)throw Error('Cannot load engine.wasm');const wasm=await WebAssembly.instantiate(await r.arrayBuffer(),go.importObject);go.run(wasm.instance).catch(error);if(typeof window.preferansBotStep!=='function')throw Error('Bot API missing');loaded=true}clearTimeout(timer);paused=false;selected=[];lastTrickKeys.clear();$("pause").textContent="Pause bots";decode(window.preferansNew($("twoPassRaspas").checked,Number($("poolLimit").value)));$("poolLimit").disabled=true;$("twoPassRaspas").disabled=true;refresh();document.getElementById("gameMenu").close();$('pause').disabled=false;busy=false;schedule()}catch(e){busy=false;$('start').disabled=false;error(e)}};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume bots':'Pause bots';if(paused)clearTimeout(timer);else schedule()};</script>
 <script>
 'use strict';
 (() => {

@@ -1,6 +1,6 @@
 'use strict';
 // Bump this version for every published change to the app shell or WASM.
-const VERSION = '1.0-rc.1';
+const VERSION = '1.0-rc.2';
 const scope = new URL(self.registration.scope);
 const PREFIX = 'icton-preferans-training:' + scope.href + ':';
 const CACHE = PREFIX + VERSION;
@@ -8,6 +8,11 @@ const assets = [
   'index.html', 'engine.wasm', 'wasm_exec.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'
 ];
+for (const rank of ['7','8','9','10','jack','queen','king','ace']) {
+  for (const suit of ['clubs','diamonds','hearts','spades']) {
+    assets.push(`cards/${rank}_of_${suit}.svg`);
+  }
+}
 const urls = assets.map(path => new URL(path, scope).href);
 const shell = urls[0];
 const byPath = new Map(urls.map(url => [new URL(url).pathname, url]));
