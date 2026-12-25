@@ -1,6 +1,6 @@
 'use strict';
 // Bump this version for every published change to the app shell or WASM.
-const VERSION = '1.0-rc.2';
+const VERSION = '1.0-rc.3';
 const scope = new URL(self.registration.scope);
 const PREFIX = 'icton-preferans-training:' + scope.href + ':';
 const CACHE = PREFIX + VERSION;

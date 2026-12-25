@@ -702,6 +702,247 @@ main{
     border-width: 1px;
     box-shadow: 2px 2px 0 #50202a;
 }
+
+/* Compact opponent dashboard */
+#p1 h2,#p2 h2{
+    display:none;
+}
+
+#tricksLeft,#tricksRight{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    white-space:nowrap;
+}
+
+#tricksLeft .player-decision,
+#tricksRight .player-decision{
+    font-size:inherit;
+}
+
+.opponents .player{
+    min-height:0;
+    padding:4px;
+}
+
+.opponents .cards{
+    gap:2px;
+    min-height:0;
+    flex-wrap:nowrap;
+}
+
+.opponents .card{
+    width:calc((100% - 18px)/10);
+    max-width:40px;
+    height:auto;
+    aspect-ratio:5/7;
+}
+
+#talon{
+    height:auto;
+    min-height:60px;
+}
+
+#talon .card{
+    width:40px;
+    height:56px;
+}
+
+@media(max-width:650px){
+    #tricksLeft,#tricksRight{
+        font-size:11px;
+        gap:3px;
+    }
+
+    .opponents .cards{
+        gap:1px;
+    }
+
+    .opponents .card{
+        width:calc((100% - 9px)/10);
+        max-width:32px;
+        height:auto;
+        aspect-ratio:5/7;
+    }
+
+    #talon{
+        min-height:48px;
+    }
+
+    #talon .card{
+        width:32px;
+        height:45px;
+    }
+}
+
+/* Dashboard and opponent alignment */
+#dashboard #info:empty{
+    display:none;
+}
+
+.opponents .cards{
+    align-items:center;
+}
+
+@media(max-width:650px){
+    #tricksLeft,#tricksRight{
+        font-size:13px;
+        gap:3px;
+    }
+
+    #dashboard{
+        grid-template-columns:1fr 1fr 1fr;
+        gap:3px;
+    }
+
+    .opponents .card{
+        height:34px;
+        aspect-ratio:auto;
+    }
+
+    .opponents .cards{
+        min-height:34px;
+    }
+
+    .opponents .player{
+        padding:4px;
+    }
+}
+
+/* Mobile portrait - two rows of hand cards */
+@media(orientation:portrait) and (max-width:650px){
+
+    #p0 .cards{
+        display:grid;
+        grid-template-columns:repeat(5,minmax(0,1fr));
+        gap:4px;
+        width:100%;
+    }
+
+    #p0 .cards:has(.card:nth-child(11)){
+        grid-template-columns:repeat(6,minmax(0,1fr));
+    }
+
+    #p0 .cards .card,
+    #p0 .cards:has(.card:nth-child(11)) .card{
+        width:100%;
+        max-width:none;
+        height:auto;
+        aspect-ratio:5/7;
+    }
+
+    #p0 .card img{
+        width:100%;
+        height:100%;
+        object-fit:contain;
+    }
+
+    #p0{
+        min-height:0;
+        height:auto;
+    }
+}
+
+/* Mobile portrait - expanded controls and opponents */
+@media(orientation:portrait) and (max-width:650px){
+
+    #actions{
+        height:auto;
+        min-height:0;
+        max-height:none;
+        overflow:visible;
+        flex-shrink:0;
+        padding:5px;
+        gap:3px;
+    }
+
+    #actions button{
+        min-height:32px;
+        font-size:13px;
+        padding:4px 7px;
+    }
+
+    .opponents .cards{
+        gap:0;
+        min-height:43px;
+        align-items:center;
+        justify-content:center;
+    }
+
+    .opponents .card{
+        width:calc(100% / 8);
+        max-width:30px;
+        height:43px;
+        flex-shrink:0;
+    }
+
+    .opponents .card + .card{
+        margin-left:-3px;
+    }
+
+    .opponents .player{
+        min-width:0;
+    }
+
+    #talon .card{
+        width:36px;
+        height:50px;
+    }
+}
+
+/* Mobile portrait - readable open whist cards */
+@media(orientation:portrait) and (max-width:650px){
+
+    .opponents{
+        gap:8px;
+        align-items:start;
+    }
+
+    .opponents .card{
+        width:calc((100% + 27px)/10);
+        max-width:30px;
+        height:43px;
+    }
+
+    .opponents .cards:has(.card:not(.back)){
+        display:grid;
+        grid-template-columns:repeat(5,minmax(0,1fr));
+        gap:2px;
+        width:100%;
+    }
+
+    .opponents .cards:has(.card:not(.back)) .card{
+        width:100%;
+        max-width:none;
+        height:auto;
+        aspect-ratio:5/7;
+        margin:0;
+    }
+
+    .opponents .cards:has(.card:not(.back)) .card img{
+        width:100%;
+        height:100%;
+        object-fit:contain;
+    }
+}
+
+/* Classic contract suit colors */
+#dashboard #info .contract-suit {
+    background: transparent;
+    -webkit-text-stroke: 0.5px #ffffff;
+    paint-order: stroke fill;
+}
+
+#dashboard #info .contract-suit.spade,
+#dashboard #info .contract-suit.club {
+    color: #161616;
+}
+
+#dashboard #info .contract-suit.heart,
+#dashboard #info .contract-suit.diamond {
+    color: #d51d32;
+}
 </style></head><body><main><div id="gameToolbar">
 <button type="button" aria-label="Menu"
  onclick="document.getElementById('gameMenu').showModal()">
@@ -867,10 +1108,16 @@ h.append(pile);
 el.append(h);const row=document.createElement('div');row.className='cards';el.append(row);const hand=s.Hands[p];if(hand.cards?.length){for(const c of hand.cards){let fn=null;if(own&&s.Phase==='discard'&&p===0)fn=()=>{const k=key(c);if(selected.includes(k))selected=selected.filter(x=>x!==k);else if(selected.length<2)selected.push(k);render()};else if(own&&s.Phase==='playing'&&s.CurrentPlayer===p&&legal.has(key(c)))fn=()=>command({type:'play',player:p,card:c});card(row,c,fn,selected.includes(key(c)))}}else for(let i=0;i<(hand.count||0);i++){const b=document.createElement('span');b.className='card back';b.textContent='▧';row.append(b)}}renderPrikup(s);const savedPool=$('poolSheet');
 $('trick').replaceChildren();
 if(savedPool)$('poolDialog').prepend(savedPool);const trick=s.Trick?.length?s.Trick:s.TrickHistory?.at(-1)?.Cards||[];for(const t of trick){const d=document.createElement('div');d.className='played-card played-'+t.Player;const k=t.Player+':'+key(t.Card);if(!lastTrickKeys.has(k))d.classList.add('fly-in');card(d,t.Card);$('trick').append(d)}lastTrickKeys=new Set(trick.map(t=>t.Player+':'+key(t.Card)));$('firstMove').textContent=turnLabel(s);
-$('tricksLeft').textContent =
-    'Jora: '+(s.Tricks?.[1]??0);
-$('tricksRight').textContent =
-    'Buba: '+(s.Tricks?.[2]??0);
+for(const [p,id] of [[1,'tricksLeft'],[2,'tricksRight']]){
+    const target=$(id);
+    target.replaceChildren();
+    target.append(name(p)+': '+(s.Tricks?.[p]??0));
+
+    const decision=$('p'+p).querySelector('.player-decision');
+    if(decision && decision.textContent.trim()){
+        target.append(decision.cloneNode(true));
+    }
+}
 if(s.Phase==='playing'||s.RoundScored){
     $('firstMove').textContent +=
         ' | You: '+(s.Tricks?.[0]??0);
@@ -1004,7 +1251,7 @@ function gameLabel(v){
   return name(v.Declarer)+' '+bid(v.FinalBid)
    +(v.WithoutThree?' - Bez 3':'');
  }
- if(v.HighestBidder>=0&&v.HighestBid&&!v.HighestBid.Pass){
+ if(v.Phase!=='bidding'&&v.HighestBidder>=0&&v.HighestBid&&!v.HighestBid.Pass){
   return name(v.HighestBidder)+' '+bid(v.HighestBid);
  }
  return '';
